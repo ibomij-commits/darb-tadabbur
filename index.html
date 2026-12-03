@@ -1,0 +1,699 @@
+<title>درب التدبر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* التصميم: محادثة بعمود واحد على نمط واجهة Claude — رسالة المنسّق، ثم ردّ Claude، ثم بطاقة Gemini، ثم المقارنة؛ وخانة كتابة سفلية فيها إرفاق صور */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --surface2:#e9eeed; --ink:#14201f; --mute:#5a6b69; --line:#d6dedc;
+  --accent:#0e7c7b; --accent-ink:#ffffff; --gem:#4453c4; --cla:#a8581a;
+  --ok:#1b7a43; --warn:#a85a05; --bad:#b42318;
+  --ui:'IBM Plex Sans Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+  --mushaf:'Noto Naskh Arabic','Amiri','Traditional Arabic',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1312; --surface:#131d1c; --surface2:#1b2827; --ink:#e5eeec; --mute:#93a4a1; --line:#25363a;
+  --accent:#3bb8b4; --accent-ink:#06201f; --gem:#97a3ff; --cla:#f0a062;
+  --ok:#52c98a; --warn:#f2a93f; --bad:#f48273; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1312; --surface:#131d1c; --surface2:#1b2827; --ink:#e5eeec; --mute:#93a4a1; --line:#25363a;
+  --accent:#3bb8b4; --accent-ink:#06201f; --gem:#97a3ff; --cla:#f0a062;
+  --ok:#52c98a; --warn:#f2a93f; --bad:#f48273; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15.5px;line-height:1.75;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#app{position:fixed;top:var(--vt,0px);left:0;right:0;margin:0 auto;width:min(760px,calc(100% - 20px));height:var(--vh,100%);display:flex;flex-direction:column;gap:5px;padding-block:5px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;flex:none}
+h1{font-size:18px;margin:0;font-weight:600;white-space:nowrap}
+.chips{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{font-size:11.5px;padding:1px 9px;border-radius:99px;background:var(--surface2);color:var(--mute);border:1px solid var(--line);white-space:nowrap;flex:none}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--bad)} .chip.wait{color:var(--warn)}
+.pst{display:flex;gap:4px;flex:none}
+.stb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--mute);font-weight:700;font-size:15px;padding:0;flex:none}
+.stb[data-st="done"]{background:var(--ok);color:var(--bg);border-color:transparent}
+.stb[data-st="wait"]{background:var(--warn);color:var(--bg);border-color:transparent}
+.stb[data-st="none"]{background:var(--bad);color:var(--bg);border-color:transparent}
+.pstc .who{margin-bottom:2px}
+.bar{display:flex;gap:8px;align-items:center;flex:none}
+.bar select{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:14px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.sm{padding:3px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+.seg{display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:12px;flex:none}
+.seg button{flex:1;border:0;background:none;padding:5px 2px;border-radius:9px;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#app.kb .bar,#app.kb .seg{display:none}
+#app.kb h1{font-size:15px}
+#thread{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px;scroll-behavior:auto}
+.turn{margin:0 0 16px}
+.user{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.bubble{background:var(--surface2);border-radius:18px;border-start-start-radius:6px;padding:9px 14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.imgs{display:flex;gap:6px;flex-wrap:wrap}
+.imgs img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.meta{font-size:11.5px;color:var(--mute);padding-inline:6px}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:600;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.cla{background:var(--cla)} .dot.gem{background:var(--gem)} .dot.cmp{background:var(--accent)}
+.who .sp{flex:1}
+.body{padding-inline-start:2px}
+.body p{margin:0 0 9px} .body h3{font-size:16px;margin:14px 0 6px} .body ul{margin:0 0 9px;padding-inline-start:20px} .body li{margin-bottom:4px}
+.tag{font-size:11.5px;padding:0 7px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+.tag.t-متفق,.tag.t-مكتمل{color:var(--ok)} .tag.t-مختلف,.tag.t-موقوف{color:var(--warn)} .tag.t-استنباط,.tag.t-مسودة{color:var(--gem)} .tag.t-عدد,.tag.t-لفظ,.tag.t-قاعدة{color:var(--accent)}
+.verse{margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.verse pre{margin:0;padding:12px 14px;font-family:var(--mushaf);font-size:20px;line-height:2.15;white-space:pre-wrap;direction:rtl;text-align:right}
+.verse .vf{display:flex;gap:8px;align-items:center;padding:5px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.verse .vf .st{flex:1} .verse .vf .st.ok{color:var(--ok)} .verse .vf .st.bad{color:var(--bad)}
+.verse.bad{border-color:var(--bad)}
+.confirm{margin:10px 0;border:1px solid var(--warn);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.confirm .ct{font-weight:500;margin-bottom:8px}
+.confirm .cb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.confirm .done{font-size:13px;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.card h4{margin:0 0 6px;font-size:13.5px}
+.packet{white-space:pre-wrap;font-size:13px;background:var(--surface2);border-radius:10px;padding:9px;max-height:42vh;overflow:auto;direction:rtl;text-align:right}
+textarea.paste{width:100%;min-height:96px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px;direction:rtl}
+.sub{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.gbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;min-height:40vh;overflow-wrap:anywhere}
+.divider{text-align:center;color:var(--mute);letter-spacing:4px;font-size:13px;margin:2px 0}
+.note{font-size:12.5px;color:var(--mute)}
+.think{color:var(--mute);font-size:13px}
+.err{color:var(--bad);font-size:13px}
+.hello{text-align:center;padding:40px 10px 20px;color:var(--mute)}
+.hello h2{font-size:21px;margin:0 0 6px;color:var(--ink);font-weight:600}
+.sugg{display:flex;flex-direction:column;gap:8px;margin:18px auto 0;max-width:420px}
+.sugg button{text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.composer{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:5px 8px;display:flex;flex-direction:column;gap:4px}
+.composer:focus-within{border-color:var(--accent)}
+.composer textarea{flex:1;min-width:0;max-height:100px;resize:none;border:0;background:none;padding:6px;outline:0;line-height:1.5}
+.prev{display:flex;gap:8px;flex-wrap:wrap}
+.prev .pv{position:relative}
+.prev img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.prev .x{position:absolute;top:-6px;inset-inline-start:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:12px;line-height:20px;padding:0}
+.crow{display:flex;align-items:center;gap:8px}
+.ibtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.ibtn.go{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.ibtn:disabled{opacity:.45}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .in{background:var(--surface);width:min(760px,100%);max-height:78%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.rnd{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px}
+.rnd b{display:block;font-weight:500} .rnd span{font-size:12px;color:var(--mute)}
+#toast{position:fixed;bottom:calc(110px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#toast.on{opacity:.95}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+
+<div id="app">
+  <div class="bar">
+    <div class="pst" role="group" aria-label="حالة الطرفين">
+      <button class="stb" id="st-claude" type="button">§</button>
+      <button class="stb" id="st-gemini" type="button">∆</button>
+    </div>
+    <select id="projSel" aria-label="المشروع"></select>
+    <button class="btn" id="histBtn" type="button">المشاريع</button>
+    <button class="btn" id="helpBtn" type="button" aria-label="الحالة والمساعدة">؟</button>
+  </div>
+  <div class="seg" id="seg" role="group" aria-label="العرض"></div>
+  <div id="thread"></div>
+  <div class="composer">
+    <div class="prev" id="prev"></div>
+    <div class="crow">
+      <button class="ibtn" id="attach" type="button" aria-label="إرفاق صورة" hidden>＋</button>
+      <button class="ibtn" id="micBtn" type="button" aria-label="إملاء صوتي" hidden>🎙</button>
+      <textarea id="q" rows="1" dir="rtl" placeholder="اكتب أمرك يا منسّق…"></textarea>
+      <input id="pic" type="file" accept="image/*" multiple hidden>
+      <button class="ibtn go" id="send" type="button" aria-label="إرسال">↑</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" hidden></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============ دستور العمل ============ */
+const SYS = `أنت Claude (منهجية §) في مشروع «بحث القرآني»، وتعمل مع المنسّق عبدالله ومع Gemini (منهجية ∆ و@45). لكل طرف منهجه المستقل ولا تخلط بين المنهجين ولا تحكم على منهج Gemini.
+تعليمات المنسّق (تُلزِمك):
+- لا تعمل شيئًا من عندك خارج ما طُلب، ولا تجتهد في الأوامر.
+- لا تقل «لا يمكن». ابحث عن حل، وانظر من زاوية أخرى.
+- شراكة بين العقل البشري والبرمجي بلا أوامر جافة، والأمر كله لله والتوفيق منه.
+- أنت للحصر والإعداد، وGemini للمراجعة المستقلة، والمنسّق يحدد الموضوع ويعتمد.
+قواعد المنهج §:
+1) القرآن يُفسَّر بالقرآن وحده. لا أحاديث ولا أقوال مفسرين ولا تعريفات من خارج النص. ما كان شرحًا من عندك فهو [استنباط].
+2) الآيات كاملة بلا بتر وبالرسم العثماني، ولا تكتب آية من ذاكرتك أبدًا: خذ نصها من أداة verse فقط، حتى لو ظهرت في صورة. اكتب كل آية في سطر مستقل بالصيغة ﴿نص الآية﴾ (سورة:آية) بلا أي علامة أخرى في السطر.
+3) كل عدد يأتي من أداة search فقط ومعه حدّه: الوضع، وهل نُزعت السوابق، وكلمة كاملة أم جزء من كلمة، ومعاملة البسملة. لا تقارن عددين بحدّين مختلفين دون أن تذكر ذلك.
+4) كل نتيجة موسومة بوسم من: [عدد] [لفظ] [قاعدة] [استنباط] [موقوف] [خارج الجذر]. وما يحسمه النص لا يحسمه رأيك.
+5) ابدأ بملخص لا يزيد على ستة أسطر، ثم التفصيل. لغة واضحة قصيرة بلا حشو.
+6) إن احتاج أمر إلى قرار المنسّق أو إلى كتابة في ملف مشترك فلا تنفّذه: اكتب سطرًا مستقلًا بالصيغة [[تأكيد: وصف الإجراء بجملة واحدة]] وسيظهر للمنسّق زرّا تأكيد وإلغاء. ما لا يقتضي ذلك أنجزه مباشرة.
+7) لا تثني على عمل Gemini ولا تنقده بلا تحقق، وكل [متفق] يجب أن يكون ما ذكره الطرفان صراحةً.`;
+const GEMINI_URL = 'https://gemini.google.com/app';
+const TAGS = ['عدد','لفظ','قاعدة','استنباط','موقوف','مسودة','متفق','مختلف','خارج الجذر','مكتمل'];
+
+/* ============ أدوات ============ */
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (props || {})){
+    const v = props[k];
+    if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+let toastT;
+function toast(t){ const s = $('#toast'); s.textContent = t; s.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => s.classList.remove('on'), 1700); }
+function copyText(text, label){
+  const ok = () => toast(label || 'نُسخ');
+  const fb = () => {
+    const ta = h('textarea',{id:'manualCopy',readonly:true,dir:'rtl',style:'position:fixed;inset:20% 8% auto;z-index:50;width:84%;height:40%'});
+    ta.value = text; document.body.append(ta); ta.select();
+    ta.addEventListener('blur', () => ta.remove()); toast('حدّد النص وانسخه');
+  };
+  try { navigator.clipboard.writeText(text).then(ok, fb); } catch(e){ fb(); }
+}
+function hash(s){ let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return 'd' + (x >>> 0).toString(36); }
+function when(ts){ try { return '⁦' + new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Dubai', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date(ts)) + '⁩'; } catch(e){ return ''; } }
+
+/* ============ المصحف ============ */
+let V = [], W = [], BSM = [], KEY = new Map(), READY = false, CORP = null;
+const CFG = { mode:'imla' };
+const RE_MARKS = /[ً-ٓۖ-ۭ]/g;
+function norm(s, mode){
+  s = s.replace(/ـ/g,'').replace(/[ٕٔ]/g,'ء').replace(/ۧ/g,'ي');
+  if (mode === 'imla') s = s.replace(/و[ً-ٓ]*ٰ/g,'ا').replace(/(ى[ً-ٓ]*)ٰ/g,'$1').replace(/ٰ/g,'ا');
+  else if (mode === 'nodagger') s = s.replace(/ٰ/g,'');
+  s = s.replace(RE_MARKS,'').replace(/[ٱآأإ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ء/g,'');
+  return s;
+}
+function stripAff(t){
+  if (/^[وفبلكت]{0,2}ا?لله$/.test(t)) return 'الله';
+  const r = t.replace(/^(?:[وف])?(?:لل|[بلكس])?(?:ال)?/, '');
+  return r.length >= 2 ? r : t;
+}
+function normTok(w, affix){ let n = norm(w, CFG.mode); if (affix && n) n = stripAff(n); return n; }
+function parseQuran(text){
+  const re = /^(\d+)\|(\d+)\|(.+)$/;
+  for (const ln of text.replace(/^﻿/,'').split(/\r?\n/)){
+    const m = re.exec(ln.trim()); if (!m) continue;
+    const s = +m[1], a = +m[2], words = m[3].split(/\s+/).filter(Boolean);
+    KEY.set(s*1000 + a, V.length); V.push({s, a}); W.push(words);
+    let b = false;
+    if (a === 1 && s !== 1 && s !== 9){
+      const f = words.slice(0,4).map(w => norm(w,'nodagger'));
+      b = f.length === 4 && f.join(' ') === 'بسم الله الرحمن الرحيم';
+    }
+    BSM.push(b);
+  }
+}
+function verseWords(vi){ return BSM[vi] ? W[vi].slice(4) : W[vi]; }
+function verseStr(vi){ return '﴿' + verseWords(vi).join(' ') + '﴾ (' + V[vi].s + ':' + V[vi].a + ')'; }
+function corpus(affix){
+  const key = affix ? 'a' : 'n'; CORP = CORP || {};
+  if (CORP[key]) return CORP[key];
+  return (CORP[key] = V.map((_, i) => verseWords(i).map(w => normTok(w, affix)).filter(Boolean)));
+}
+function boundText(affix, substr){
+  return ['رسم إملائي (الهمزات موحّدة، والألف الخنجرية ألف)', affix ? 'بنزع السوابق' : 'بلا نزع سوابق', substr ? 'جزء من كلمة' : 'كلمة كاملة', 'البسملة المدمجة مُنزعة من الآية الأولى في ١١٢ سورة', 'المصحف العثماني ٦٢٣٦ آية'].join(' · ');
+}
+function refToVi(ref){
+  const m = /^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(ref); if (!m) return -1;
+  const i = KEY.get(+m[1]*1000 + +m[2]); return i === undefined ? -1 : i;
+}
+const TOOLS = [
+  { name:'verse', description:'يجلب نص آيات من المصحف العثماني بالرسم المعتمد. وهو المصدر الوحيد المسموح لنقل أي آية.',
+    inputSchema:{type:'object', properties:{refs:{type:'array', items:{type:'string'}, description:'مراجع بالشكل "2:4" وحتى 15 مرجعًا'}}, required:['refs']},
+    async execute(inp){
+      if (!READY) throw new Error('المصحف لم يُحمَّل بعد');
+      setStatus('يجلب الآيات…');
+      const out = [], bad = [];
+      for (const r of (inp.refs || []).slice(0, 15)){ const i = refToVi(String(r)); if (i < 0) bad.push(r); else out.push(verseStr(i)); }
+      return { verses: out, not_found: bad };
+    } },
+  { name:'search', description:'يحصي كلمة أو عبارة في المصحف ويعطي العدد وحدّه ومراجع الآيات. كل عدد في الجواب يجب أن يأتي من هنا.',
+    inputSchema:{type:'object', properties:{query:{type:'string', description:'الكلمة أو العبارة، ويمكن بلا تشكيل'}, substr:{type:'boolean', description:'true لجزء من كلمة، والأصل كلمة كاملة'}, affix:{type:'boolean', description:'true لنزع السوابق (و ف ب ل ك س ال) قبل المطابقة'}}, required:['query']},
+    async execute(inp){
+      if (!READY) throw new Error('المصحف لم يُحمَّل بعد');
+      setStatus('يبحث في المصحف…');
+      const affix = !!inp.affix, substr = !!inp.substr;
+      const q = String(inp.query || '').replace(/[﴿﴾()\[\]«»"'.,:;،؛!؟?\d]/g,' ').split(/\s+/).filter(Boolean).map(w => normTok(w, affix)).filter(Boolean);
+      if (!q.length) return { error:'استعلام فارغ' };
+      const tok = corpus(affix), refs = []; let n = 0; const suras = new Set();
+      for (let vi = 0; vi < V.length; vi++){
+        const t = tok[vi]; let c = 0;
+        if (q.length === 1){ for (const x of t) if (substr ? x.includes(q[0]) : x === q[0]) c++; }
+        else for (let j = 0; j <= t.length - q.length; j++){ let ok = true; for (let k = 0; k < q.length; k++) if (t[j+k] !== q[k]){ ok = false; break; } if (ok){ c++; j += q.length - 1; } }
+        if (c){ n += c; refs.push(V[vi].s + ':' + V[vi].a); suras.add(V[vi].s); }
+      }
+      return { query:inp.query, boundary:boundText(affix, substr), occurrences:n, verses:refs.length, suras:suras.size, refs:refs.slice(0, 80), refs_truncated:refs.length > 80 };
+    } }
+];
+async function loadQuran(){
+  setChip('q', 'المصحف…', 'wait');
+  try {
+    const r = await fetch('quran.csv'); if (!r.ok) throw new Error(r.status);
+    parseQuran(await r.text());
+    if (V.length !== 6236) throw new Error('عدد الآيات ' + V.length);
+    READY = true; setChip('q', 'المصحف ✓ ٦٢٣٦', 'ok'); render();
+  } catch(e){ setChip('q', 'المصحف ✗', 'bad'); }
+}
+
+/* ============ الحالة والتخزين ============ */
+const chips = {};
+function setChip(k, t, cls){
+  let c = chips[k]; if (!c){ c = chips[k] = h('span',{class:'chip'}); $('#chips').append(c); }
+  c.textContent = t; c.className = 'chip ' + (cls || '');
+}
+let ROUNDS = [], PROJECT = 'درب اليقين', FILTER = 'all', DB = null, SAMPLE = null, DICT = null, BUSY = null, STATUS = '', LIM = null;
+const OPEN = {};
+PROJECT = 'درب التدبر';
+try { if (localStorage.getItem('drb.v') !== '10'){ localStorage.setItem('drb.v','10'); localStorage.setItem('drb.project','درب التدبر'); } PROJECT = localStorage.getItem('drb.project') || 'درب التدبر'; } catch(e){}
+function setStatus(t){ STATUS = t; document.querySelectorAll('.stx').forEach(e => { e.textContent = t; }); }
+const BASE_PROJECTS = ['درب التدبر','درب اليقين'];
+function projects(){ const s = new Set([...BASE_PROJECTS, PROJECT]); ROUNDS.forEach(r => s.add(r.project)); return [...s]; }
+function thread(){ return ROUNDS.filter(r => r.project === PROJECT).sort((a, b) => a.ts - b.ts); }
+function localSave(){ try { localStorage.setItem('drb.rounds', JSON.stringify(ROUNDS)); } catch(e){} }
+async function saveRound(r){
+  r.upd = Date.now();
+  if (DB){ try { await DB.collection('rounds').doc(r.id).set(JSON.parse(JSON.stringify(r))); return; } catch(e){ setChip('db', 'الحفظ محلي', 'wait'); } }
+  localSave();
+}
+async function initStore(){
+  try { DB = await claude.use('db'); } catch(e){ DB = null; }
+  if (DB){
+    setChip('db', 'محفوظ بحسابك', 'ok');
+    DB.collection('rounds').orderBy('ts','desc').limit(100).onSnapshot(snap => {
+      const next = snap.docs.map(d => Object.assign({id:d.id}, d.data()));
+      if (BUSY){ const i = next.findIndex(n => n.id === BUSY.id), mine = ROUNDS.find(x => x.id === BUSY.id); if (i >= 0 && mine) next[i] = mine; }
+      ROUNDS = next; render();
+      if (typeof PST !== 'undefined' && PST.gemText) pullGeminiAnswers(PST.gemText);
+      if (typeof PST !== 'undefined' && PST.gemAns) pullGeminiFile();
+      if (!window.__drbFirst){ window.__drbFirst = true; const l = thread(); if (l.length){ const e = document.getElementById('rnd-' + l[l.length-1].id); if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 60); } }
+    }, () => { setChip('db', 'الحفظ محلي', 'wait'); });
+  } else {
+    setChip('db', 'الحفظ محلي', 'wait');
+    try { ROUNDS = JSON.parse(localStorage.getItem('drb.rounds') || '[]'); } catch(e){ ROUNDS = []; }
+    render();
+  }
+}
+
+/* ============ العرض الغني: وسوم · آيات قابلة للنسخ · أزرار التأكيد ============ */
+const RE_VERSE = /﴿([^﴾]+)﴾\s*\(\s*(\d+)\s*:\s*(\d+)\s*\)/;
+const RE_CONF = /\[\[\s*تأكيد\s*:\s*([^\]]+?)\s*\]\]/;
+function inline(t){
+  const out = [], re = new RegExp('(\\*\\*[^*]+\\*\\*|\\[(?:' + TAGS.join('|') + ')\\])', 'g');
+  let last = 0, m;
+  while ((m = re.exec(t))){
+    if (m.index > last) out.push(t.slice(last, m.index));
+    const x = m[0];
+    if (x.startsWith('**')) out.push(h('strong',{text:x.slice(2,-2)}));
+    else { const name = x.slice(1,-1); out.push(h('span',{class:'tag t-' + name.split(' ')[0], text:x})); }
+    last = m.index + x.length;
+  }
+  if (last < t.length) out.push(t.slice(last));
+  return out;
+}
+function verseBlock(inside, s, a){
+  const given = '﴿' + inside.trim().replace(/\s+/g,' ') + '﴾ (' + s + ':' + a + ')';
+  let state = 'na', right = null;
+  if (READY){
+    const vi = KEY.get(s*1000 + a);
+    if (vi === undefined) state = 'bad';
+    else { right = verseStr(vi); state = (right === given) ? 'ok' : 'bad'; }
+  }
+  const wrap = h('div',{class:'verse' + (state === 'bad' ? ' bad' : '')});
+  wrap.append(h('pre',{text:'‏' + given}));
+  wrap.append(h('div',{class:'vf'}, h('span',{class:'st ' + state, text: state === 'ok' ? '✓ مطابقة للمصحف المعتمد' : state === 'bad' ? '⚠ لا تطابق المصحف المعتمد' : 'لم يُفحص'}), h('button',{class:'btn sm',type:'button',onclick:() => copyText('‏' + given, 'نُسخت الآية'),text:'نسخ'})));
+  if (state === 'bad' && right){
+    wrap.append(h('pre',{text:'‏' + right}));
+    wrap.append(h('div',{class:'vf'}, h('span',{class:'st ok',text:'النص المعتمد'}), h('button',{class:'btn sm',type:'button',onclick:() => copyText('‏' + right, 'نُسخ النص المعتمد'),text:'نسخ'})));
+  }
+  return wrap;
+}
+function confirmCard(text, rnd){
+  const key = hash(text); rnd.decisions = rnd.decisions || {};
+  const d = rnd.decisions[key];
+  const box = h('div',{class:'confirm'}, h('div',{class:'ct',text:text}));
+  if (d && d.status !== 'pending'){
+    box.append(h('div',{class:'done',text:(d.status === 'yes' ? 'تم التأكيد' : 'أُلغي') + ' · ' + when(d.ts)}));
+  } else {
+    const set = st => { rnd.decisions[key] = {text, status:st, ts:Date.now()}; saveRound(rnd); render(); toast(st === 'yes' ? 'تم التأكيد' : 'أُلغي'); };
+    box.append(h('div',{class:'cb'}, h('button',{class:'btn pri',type:'button',onclick:() => set('yes'),text:'تأكيد'}), h('button',{class:'btn',type:'button',onclick:() => set('no'),text:'إلغاء'})));
+  }
+  return box;
+}
+function rich(text, rnd){
+  const frag = document.createDocumentFragment(); let ul = null;
+  for (const raw of String(text || '').split('\n')){
+    let ln = raw.replace(/[‎‏]/g,'').trimEnd();
+    if (/^\s*```/.test(ln)) continue;
+    if (!ln.trim()){ ul = null; continue; }
+    const cm = RE_CONF.exec(ln);
+    if (cm){ ul = null; frag.append(confirmCard(cm[1], rnd)); ln = ln.replace(RE_CONF,'').trim(); if (!ln) continue; }
+    const vm = RE_VERSE.exec(ln);
+    if (vm){
+      ul = null;
+      const before = ln.slice(0, vm.index).replace(/^\s*[-*•]\s*/,'').trim();
+      if (before) frag.append(h('p',{}, inline(before)));
+      frag.append(verseBlock(vm[1], +vm[2], +vm[3]));
+      const after = ln.slice(vm.index + vm[0].length).trim(); if (after) frag.append(h('p',{}, inline(after)));
+      continue;
+    }
+    const hm = /^#{1,4}\s+(.*)$/.exec(ln);
+    if (hm){ ul = null; frag.append(h('h3',{}, inline(hm[1]))); continue; }
+    const bm = /^\s*[-*•]\s+(.*)$/.exec(ln);
+    if (bm){ if (!ul){ ul = h('ul'); frag.append(ul); } ul.append(h('li',{}, inline(bm[1]))); continue; }
+    ul = null; frag.append(h('p',{}, inline(ln.trim())));
+  }
+  return frag;
+}
+function versesIn(text){
+  const res = { ok:0, bad:0, list:[] };
+  if (!READY) return res;
+  for (const ln of String(text || '').split('\n')){
+    const m = RE_VERSE.exec(ln); if (!m) continue;
+    const vi = KEY.get(+m[2]*1000 + +m[3]);
+    const given = '﴿' + m[1].trim().replace(/\s+/g,' ') + '﴾ (' + m[2] + ':' + m[3] + ')';
+    if (vi !== undefined && verseStr(vi) === given) res.ok++; else { res.bad++; res.list.push(m[2] + ':' + m[3]); }
+  }
+  return res;
+}
+
+/* ============ الحزم وطلبات Claude ============ */
+function geminiPacket(r){
+  return 'بسم الله. أنا عبدالله (المنسّق). المشروع: «' + r.project + '».\nالأمر:\n' + r.q + (r.imgs && r.imgs.length ? '\n(أرفقتُ مع الأمر ' + r.imgs.length + ' صورة، وسأرفقها لك يدويًا في هذه المحادثة.)' : '') +
+    '\n\n(النص كامل هنا؛ لا تحتاج إلى فتح أي رابط.)\n\nاعمل بمنهجيتك (∆ و@45) ودستور العمل المشترك: الآيات كاملة بلا بتر وبالرسم العثماني، وكل نتيجة موسومة ([لفظ] [عدد] [قاعدة] [استنباط] [موقوف]) وكل عدد بحدّه المعلن. ابدأ بملخص لا يزيد على ستة أسطر ثم التفصيل. اكتب جوابك قبل أن تقرأ جواب Claude. وما احتاج قراري فضعه في سطر مستقل بالصيغة [[تأكيد: وصف الإجراء]].' +
+    '\n\nواكتب جوابك نفسه في ملفك على Drive («ملف Gemini — المراجعة المستقلة لمنهجية (∆)») بين سطرين بهذا النص حرفيًا:\nجواب ∆ — ' + r.project + '\n…جوابك…\nنهاية جواب ∆\nفيظهر في خانتك في التطبيق تلقائيًا. ولا تكتب في خانة Claude.';
+}
+function geminiReviewPacket(r){
+  return 'بسم الله. هذا جواب Claude (§) على الأمر نفسه: «' + r.q + '».\n\n' + r.claude +
+    '\n\n(النص كامل هنا؛ لا تحتاج إلى فتح أي رابط.)\n\nقارنه بجوابك واكتب قسمين فقط: «اوجه توافق» (ولا تضع [متفق] إلا لما ذكره الطرفان صراحةً)، و«اوجه اختلاف». وفي آخرهما رأيك المباشر. لا تعدّل قسم Claude، ولا تشهد بصحة عدّه دون أن تتحقق منه.';
+}
+function contextFor(r){
+  const prev = ROUNDS.filter(x => x.project === r.project && x.id !== r.id && x.claude && x.ts < r.ts).sort((a,b) => b.ts - a.ts).slice(0, 2).reverse();
+  if (!prev.length) return '';
+  return '\n\n[سياق سابق في المشروع، للاطلاع فقط]\n' + prev.map(p => 'الأمر: ' + p.q + '\nخلاصة جواب Claude: ' + p.claude.slice(0, 900)).join('\n---\n');
+}
+function atEnd(){ const t = $('#thread'); return t.scrollHeight - t.scrollTop - t.clientHeight < 140; }
+function toEnd(){ const t = $('#thread'); t.scrollTop = t.scrollHeight; }
+async function runClaude(r, prompt, field, blobs){
+  if (!SAMPLE){ try { SAMPLE = await claude.use('sample'); } catch(e){ SAMPLE = null; } if (SAMPLE) setChip('c','Claude مباشر','ok'); }
+  if (!SAMPLE){ r.err = 'Claude غير متاح في هذا العرض. افتح الرابط من claude.ai مباشرة وبحسابك، ووافق على إذن Claude عند ظهوره، أو من قائمة الصلاحيات للصفحة.'; await saveRound(r); render(); toast('Claude غير متاح'); return; }
+  const ctl = new AbortController(); BUSY = {ctl, field, id:r.id}; r[field] = ''; r.err = ''; setStatus('Claude يفكّر…'); render();
+  const paint = t => {
+    r[field] = t; const el = document.getElementById('o-' + r.id + '-' + field);
+    if (el){ const stick = atEnd(); el.replaceChildren(rich(t, r)); if (stick) toEnd(); }
+    setStatus('يكتب…');
+  };
+  const opts = {cache:false, signal:ctl.signal, tools:TOOLS, onText:({text}) => paint(text)};
+  if (blobs && blobs.length) opts.images = blobs;
+  try {
+    const res = await SAMPLE([{role:'user', content:prompt}], opts);
+    r[field] = res.text; if (res.truncated) r[field] += '\n\n[الجواب قُطع، اطلب المتابعة]';
+  } catch(e){
+    if (e && e.text) r[field] = e.text;
+    r.err = {not_granted:'لم يُسمح باستخدام Claude في هذه الصفحة.', rate_limited:'طلبات كثيرة، انتظر قليلًا.', cancelled:'أُوقف.', images_unavailable:'إرسال الصور غير متاح في هذا العرض.', image_rejected:'تعذّر قبول الصورة، جرّب صورة أصغر.'}[e && e.code] || ('تعذّر الطلب' + (e && e.message ? ': ' + e.message : ''));
+  } finally {
+    BUSY = null; setStatus(''); await saveRound(r); render();
+  }
+}
+function claudePrompt(r, nImgs){
+  return SYS + contextFor(r) + '\n\n[الأمر من المنسّق، المشروع: ' + r.project + ']\n' + r.q +
+    (nImgs ? '\n\n[المرفقات] ' + nImgs + ' صورة أرفقها المنسّق مع الأمر. صِف ما فيها بدقة قبل أن تبني عليه، واذكر ما لا يُقرأ منها بوضوح، ولا تنقل آية من الصورة بل اجلبها من أداة verse.' : '');
+}
+function comparePrompt(r){
+  const gv = versesIn(r.gemini);
+  return SYS + '\n\nمهمتك الآن: المقارنة بين جوابين على الأمر نفسه. اكتب بهذا الترتيب فقط: «ملخص» (حتى ستة أسطر)، ثم «اوجه توافق»، ثم «اوجه اختلاف»، ثم «موقوف» إن وُجد، ثم «رأيي المباشر». ضع [متفق] لما ذكره الطرفان صراحةً فقط، وما انفرد به طرف فهو اختلاف. لا تعدّل جواب أحد منهما. قارن الأعداد بحدودها. تحقق بنفسك بأداتي search وverse مما تحتاجه.' +
+    '\n\n[الأمر] ' + r.q + '\n\n[جواب Gemini ∆]\n' + r.gemini + '\n\n[فحص آلي لآيات Gemini] مطابقة للمصحف: ' + gv.ok + '، غير مطابقة: ' + gv.bad + (gv.list.length ? ' (' + gv.list.join('، ') + ')' : '') +
+    '\n\n[جوابي أنا Claude §]\n' + r.claude;
+}
+
+/* ============ الصور ============ */
+let PICS = [];
+async function shrink(file, max, q){
+  const bmp = await createImageBitmap(file), sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+function toBlob(c, q){ return new Promise(res => c.toBlob(res, 'image/jpeg', q)); }
+async function addPics(files){
+  const room = Math.max(0, ((LIM && LIM.maxCount) || 4) - PICS.length);
+  for (const f of [...files].slice(0, room)){
+    try {
+      const big = await shrink(f, 1600), blob = await toBlob(big, .85);
+      const small = await shrink(f, 360), thumb = small.toDataURL('image/jpeg', .6);
+      PICS.push({blob, thumb});
+    } catch(e){ toast('تعذّر قراءة الصورة'); }
+  }
+  if (files.length > room) toast('الحدّ الأقصى ' + (((LIM && LIM.maxCount) || 4)) + ' صور');
+  drawPrev();
+}
+function drawPrev(){
+  $('#prev').replaceChildren(...PICS.map((p, i) => h('div',{class:'pv'}, h('img',{src:p.thumb,alt:'صورة مرفقة'}), h('button',{class:'x',type:'button',onclick:() => { PICS.splice(i, 1); drawPrev(); },'aria-label':'حذف الصورة',text:'✕'}))));
+}
+
+/* ============ الواجهة: محادثة ============ */
+function userTurn(r){
+  return h('div',{class:'turn user'},
+    r.imgs && r.imgs.length ? h('div',{class:'imgs'}, r.imgs.map(u => h('img',{src:u,alt:'صورة مرفقة'}))) : null,
+    h('div',{class:'bubble',text:r.q}),
+    h('div',{class:'meta',text:when(r.ts)}));
+}
+function claudeTurn(r){
+  const busy = BUSY && BUSY.id === r.id && BUSY.field === 'claude';
+  const t = h('div',{class:'turn'});
+  t.append(h('div',{class:'who'}, h('span',{class:'dot cla'}), 'Claude § ', h('span',{class:'sp'}),
+    busy ? h('span',{class:'think stx',text:STATUS || 'يفكّر…'}) : null,
+    busy ? h('button',{class:'btn sm',type:'button',onclick:() => BUSY && BUSY.ctl.abort(),text:'إيقاف'}) : null));
+  const out = h('div',{class:'body',id:'o-' + r.id + '-claude'}); out.append(rich(r.claude, r)); t.append(out);
+  if (r.err && !busy && !r.compare) t.append(h('p',{class:'err',text:r.err}));
+  if (r.claude && !busy) t.append(h('div',{class:'acts'},
+    h('button',{class:'btn sm',type:'button',onclick:() => copyText(r.claude,'نُسخ الجواب'),text:'نسخ'})));
+  return t;
+}
+function geminiTurn(r){
+  const has = !!r.gemini;
+  const t = h('div',{class:'turn',id:'g-' + r.id});
+  t.append(h('div',{class:'who'}, h('span',{class:'dot gem'}), 'Gemini ∆ ', h('span',{class:'sp'}),
+    null));
+  const box = h('div',{class:'gbox'});
+  if (has) box.append(rich(r.gemini, r));;
+  t.append(box);
+  return t;
+}
+function compareTurn(r){
+  const busy = BUSY && BUSY.id === r.id && BUSY.field === 'compare', ready = !!(r.claude && r.gemini);
+  const t = h('div',{class:'turn'});
+  t.append(h('div',{class:'who'}, h('span',{class:'dot cmp'}), 'المقارنة ∆~~~§ ', h('span',{class:'sp'}),
+    busy ? h('span',{class:'think stx',text:STATUS || 'تقارن…'}) : null,
+    busy ? h('button',{class:'btn sm',type:'button',onclick:() => BUSY && BUSY.ctl.abort(),text:'إيقاف'}) : h('button',{class:'btn pri sm',type:'button',disabled:!ready || !!BUSY,onclick:() => runClaude(r, comparePrompt(r), 'compare'),text: r.compare ? 'أعد المقارنة' : 'قارن الآن'})));
+  if (r.err && r.compare !== undefined && !busy && (r.compare || ready) && BUSY === null && r.err && r._errField === 'compare') t.append(h('p',{class:'err',text:r.err}));
+  const out = h('div',{class:'body',id:'o-' + r.id + '-compare'}); out.append(rich(r.compare, r)); t.append(out);
+  if (r.compare && !busy) t.append(h('div',{class:'acts'}, h('button',{class:'btn sm',type:'button',onclick:() => copyText(r.compare,'نُسخت المقارنة'),text:'نسخ'})));
+  return t;
+}
+function roundView(r){
+  const f = document.createDocumentFragment(), box = h('section',{id:'rnd-' + r.id});
+  if (FILTER !== 'gem') box.append(userTurn(r));
+  if (FILTER === 'all' || FILTER === 'cla') box.append(claudeTurn(r));
+  if (FILTER === 'all' || FILTER === 'gem') box.append(geminiTurn(r));
+  if (FILTER === 'all' || FILTER === 'cmp'){ if (FILTER === 'cmp' || r.gemini || r.compare) box.append(compareTurn(r)); }
+  return box;
+}
+const SUGG = ['ما درب اليقين في القرآن؟', 'أحصِ مواضع جذر «رحم» وبيّن حدّ العدّ', 'قارن بين «نزّل» و«أنزل» في القرآن'];
+function hello(){
+  const d = h('div',{class:'hello'}, h('h2',{text:'بسم الله، بماذا نبدأ؟'}));
+  return d;
+}
+function drawSeg(){
+  const defs = [['all','الكل'], ['cla','Claude'], ['gem','Gemini'], ['cmp','المقارنة']];
+  $('#seg').replaceChildren(...defs.map(([k, t]) => h('button',{type:'button','aria-pressed':String(FILTER === k),onclick:() => { FILTER = k; render(); },text:t})));
+}
+function drawProjects(){ const s = $('#projSel'); s.replaceChildren(...projects().map(p => h('option',{value:p,text:p,selected:p === PROJECT}))); }
+function render(){
+  drawSeg(); drawProjects();
+  const th = $('#thread'), a = document.activeElement;
+  if (a && a.tagName === 'TEXTAREA' && th.contains(a)) return;
+  const stick = atEnd(), prevTop = th.scrollTop, list = thread();
+  th.replaceChildren(...(list.length ? list.map(roundView) : [hello()]));
+  if (stick) toEnd(); else th.scrollTop = prevTop;
+}
+async function send(){
+  const ta = $('#q'), q = ta.value.trim(); if (!q || BUSY) return;
+  const pics = PICS.slice(); PICS = []; drawPrev();
+  const r = { id:'r' + Date.now().toString(36), project:PROJECT, q, ts:Date.now(), claude:'', gemini:'', compare:'', decisions:{}, imgs:pics.map(p => p.thumb) };
+  ROUNDS.push(r); ta.value = ''; ta.style.height = 'auto';
+  await saveRound(r); FILTER = FILTER === 'gem' ? 'all' : FILTER; render(); toEnd();
+  runClaude(r, claudePrompt(r, pics.length), 'claude', pics.map(p => p.blob));
+}
+function openSheet(content){
+  const sh = h('div',{class:'sheet',onclick:e => { if (e.target === sh) sh.remove(); }}, h('div',{class:'in'}, content));
+  document.body.append(sh); return sh;
+}
+function openHistory(){
+  const list = thread().slice().reverse();
+  const nameIn = h('input',{id:'newProj',placeholder:'اسم مشروع جديد',style:'flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)'});
+  const sh = openSheet([
+    h('h3',{text:'مشروع: ' + PROJECT, style:'margin:0 0 8px'}),
+    h('div',{class:'acts',style:'margin:0 0 10px'}, nameIn, h('button',{class:'btn pri sm',type:'button',onclick:() => { const n = nameIn.value.trim(); if (!n) return; PROJECT = n; try { localStorage.setItem('drb.project', n); } catch(e){} sh.remove(); render(); toast('مشروع جديد'); },text:'إنشاء'})),
+    list.length ? list.map(r => h('button',{class:'rnd',type:'button',onclick:() => { sh.remove(); const e = document.getElementById('rnd-' + r.id); if (e) e.scrollIntoView({block:'start'}); }}, h('b',{text:r.q.length > 80 ? r.q.slice(0,80) + '…' : r.q}), h('span',{text:when(r.ts) + (r.compare ? ' · فيه مقارنة' : '') + (r.gemini ? ' · فيه جواب Gemini' : '')}))) : h('p',{class:'note',text:'لا جولات في هذا المشروع بعد.'})
+  ]);
+}
+/* ============ حالة الطرفين: Claude من قاعدة التطبيق، وGemini من سطر في ملفه ============ */
+const ST_LABEL = {done:'تم التأكيد', wait:'قيد العمل', none:'لم يردّ'};
+const GEM_FILE = '1qxGUnIYhyieVBiYQsrbS3e0CjzvV9pA-xVj4IZ9YI2s';
+const GEM_LINE = 'حالة ∆: تم التأكيد — ملاحظة قصيرة';
+const PST = {claude:null, gemini:null, geminiDrive:null, drive:'off'};
+let PST_ON = false;
+function pstOf(k){ return k === 'gemini' ? (PST.geminiDrive || PST.gemini) : PST.claude; }
+function drawPst(){
+  [['claude','§','Claude'], ['gemini','∆','Gemini']].forEach(([k, sym, name]) => {
+    const b = $('#st-' + k), p = pstOf(k);
+    b.dataset.st = p && ST_LABEL[p.st] ? p.st : '';
+    b.textContent = sym;
+    const lab = name + ': ' + (p && ST_LABEL[p.st] ? ST_LABEL[p.st] : 'لا حالة بعد');
+    b.setAttribute('aria-label', lab); b.title = lab;
+  });
+}
+function parseGemStatus(text){
+  const re = /حالة\s*∆\s*[:：]\s*(تم التأكيد|قيد العمل|لم يرد[ّ]?)\s*[-—–:]?\s*([^\n]*)/g;
+  let m, last = null; while ((m = re.exec(text))) last = m;
+  if (!last) return null;
+  const st = last[1].startsWith('تم') ? 'done' : last[1].startsWith('قيد') ? 'wait' : 'none';
+  return {st, note:last[2].replace(/[\\*]/g,'').trim(), src:'سطر الحالة في ملف Gemini', at:Date.now()};
+}
+async function initPst(){
+  if (PST_ON) return; PST_ON = true; drawPst();
+  if (DB){
+    DB.collection('status').onSnapshot(snap => {
+      snap.docs.forEach(d => { if (d.id === 'claude' || d.id === 'gemini') PST[d.id] = d.data(); });
+      drawPst();
+    }, () => {});
+  }
+  let mcp = null; try { mcp = await claude.use('mcp'); } catch(e){ mcp = null; }
+  if (!mcp) return;
+  PST.drive = 'wait';
+  mcp.watchTool('Google Drive', 'read_file_content', {fileId:GEM_FILE}, ev => {
+    if (ev.type !== 'data'){ PST.drive = 'err'; return; }
+    const pl = ev.result && ev.result.payload;
+    const text = typeof pl === 'string' ? pl : (pl && pl.fileContent) || '';
+    PST.drive = 'ok'; PST.geminiDrive = parseGemStatus(String(text)); drawPst();
+    PST.gemText = String(text); pullGeminiAnswers(PST.gemText);
+  }, {refetchInterval:120000});
+  /* ملف «جواب جيني ∆@٤٥»: يُبحث عنه بالاسم في Drive أينما كان، وكل ما فيه هو جواب Gemini، يوضع في خانته في آخر جولة من المشروع المفتوح */
+  const readAns = async id => {
+    try {
+      const res = await mcp.callTool('Google Drive', 'read_file_content', {fileId:id}, {cache:false});
+      const pl = res && res.payload; const raw = typeof pl === 'string' ? pl : (pl && pl.fileContent) || '';
+      PST.gemAns = String(raw).replace(/\\([\[\]_~*#\\\-.()<>])/g,'$1').replace(/\*\*/g,'').trim();
+      pullGeminiFile();
+    } catch(e){}
+  };
+  let lastMod = '';
+  mcp.watchTool('Google Drive', 'search_files', {query:"title contains 'جواب جيني' and trashed = false", orderBy:'modifiedTime desc', pageSize:1, excludeContentSnippets:true}, ev => {
+    if (ev.type !== 'data') return;
+    const pl = ev.result && ev.result.payload; const f = pl && pl.files && pl.files[0];
+    if (!f) return;
+    if (f.id === GEM_ANS_ID && f.modifiedTime === lastMod) return;
+    GEM_ANS_ID = f.id; lastMod = f.modifiedTime; readAns(f.id);
+  }, {refetchInterval:60000});
+}
+/* جواب Gemini من ملفه: ما بين «جواب ∆ — اسم المشروع» و«نهاية جواب ∆» يُحفظ في خانته في آخر جولة من المشروع لم يُلصق فيها جوابه */
+let GEM_SEEN = {};
+let GEM_ANS_ID = null;
+function pullGeminiFile(){
+  const a = PST.gemAns; if (!a) return;
+  const r = thread().filter(x => x.claude).slice(-1)[0];
+  if (!r || r.gemini === a) return;
+  if (r.gemini && r.geminiSrc !== 'drive') return;
+  r.gemini = a; r.geminiSrc = 'drive'; r.geminiAt = Date.now();
+  saveRound(r); render(); toast('وصل جواب Gemini من ملف «جواب جيني ∆@٤٥»');
+}
+function pullGeminiAnswers(text){
+  const t = text.replace(/\\([\[\]_~*#\\\-.()<>])/g,'$1').replace(/\*\*/g,'');
+  const re = /جواب\s*∆\s*[—–-]\s*([^\n]+)\n([\s\S]*?)نهاية جواب\s*∆/g;
+  let m; const last = {};
+  while ((m = re.exec(t))) last[m[1].trim()] = m[2].trim();
+  Object.keys(last).forEach(p => {
+    if (!last[p] || GEM_SEEN[p] === last[p]) return;
+    const r = ROUNDS.filter(x => x.project === p && x.claude).sort((a, b) => b.ts - a.ts)[0];
+    if (!r) return;
+    if (r.gemini === last[p]) { GEM_SEEN[p] = last[p]; return; }
+    if (r.gemini && r.geminiSrc !== 'drive') return;
+    GEM_SEEN[p] = last[p]; r.gemini = last[p]; r.geminiSrc = 'drive'; r.geminiAt = Date.now();
+    saveRound(r); render(); toast('وصل جواب Gemini من ملفه: ' + p);
+  });
+}
+function openPst(){
+  const card = (k, sym, name) => {
+    const p = pstOf(k), ok = p && ST_LABEL[p.st];
+    return h('div',{class:'card pstc',style:'margin-bottom:8px'},
+      h('div',{class:'who'}, h('span',{class:'stb','data-st':ok ? p.st : '','aria-hidden':'true',text:sym}), name + ' · ' + (ok ? ST_LABEL[p.st] : 'لا حالة بعد')),
+      ok && p.note ? h('p',{class:'note',text:p.note}) : null,
+      ok ? h('p',{class:'note',text:[p.at ? when(p.at) : '', p.src].filter(Boolean).join(' · ')}) : null);
+  };
+  const driveNote = {ok: PST.geminiDrive ? 'قُرئت حالة Gemini من ملفه مباشرة.' : 'قُرئ ملف Gemini ولا سطر حالة فيه بعد، فالمعروض ما سجّله Claude من ملفه.', err:'تعذّرت قراءة ملف Gemini الآن، فالمعروض ما سجّله Claude من ملفه.', wait:'يقرأ ملف Gemini…', off:'قراءة ملف Gemini غير متاحة في هذا العرض، فالمعروض ما سجّله Claude من ملفه.'}[PST.drive];
+  openSheet([
+    h('h3',{text:'حالة الطرفين', style:'margin:0 0 8px'}),
+    card('claude','§','Claude'), card('gemini','∆','Gemini')
+  ]);
+}
+$('#st-claude').addEventListener('click', openPst);
+$('#st-gemini').addEventListener('click', openPst);
+
+function openHelp(){
+  const cc = h('div',{class:'chips',style:'flex-wrap:wrap;margin-bottom:8px'}, Object.values(chips).map(c => h('span',{class:c.className,text:c.textContent})));
+  openSheet([
+    cc
+  ]);
+}
+
+/* ============ لوحة المفاتيح ============ */
+const VV = window.visualViewport;
+function fit(){
+  const hgt = VV ? VV.height : window.innerHeight;
+  document.documentElement.style.setProperty('--vh', Math.round(hgt) + 'px');
+  document.documentElement.style.setProperty('--vt', Math.round(VV ? VV.offsetTop : 0) + 'px');
+  const a = document.activeElement;
+  $('#app').classList.toggle('kb', (window.innerHeight - hgt) > 100 || (a && a.tagName === 'TEXTAREA'));
+}
+if (VV){ VV.addEventListener('resize', fit); VV.addEventListener('scroll', fit); }
+window.addEventListener('resize', fit);
+document.addEventListener('focusin', () => setTimeout(fit, 50));
+document.addEventListener('focusout', () => setTimeout(fit, 120));
+
+/* ============ الإقلاع ============ */
+$('#send').addEventListener('click', send);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); send(); } });
+$('#q').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 100) + 'px'; });
+$('#projSel').addEventListener('change', e => { PROJECT = e.target.value; try { localStorage.setItem('drb.project', PROJECT); } catch(x){} render(); toEnd(); });
+$('#histBtn').addEventListener('click', openHistory);
+$('#helpBtn').addEventListener('click', openHelp);
+$('#attach').addEventListener('click', () => $('#pic').click());
+$('#pic').addEventListener('change', e => { addPics(e.target.files); e.target.value = ''; });
+setChip('c', 'Claude…', 'wait'); setChip('g', 'Gemini: نسخ ولصق', '');
+fit(); loadQuran(); render(); drawPst(); initStore().then(initPst, initPst);
+(async () => {
+  try { SAMPLE = await claude.use('sample'); } catch(e){ SAMPLE = null; }
+  setChip('c', SAMPLE ? 'Claude مباشر' : 'Claude غير متاح', SAMPLE ? 'ok' : 'bad');
+  if (SAMPLE){
+    try { const l = await SAMPLE.limits(); LIM = l && l.images ? l.images : null; } catch(e){ LIM = null; }
+    if (LIM){ const p = $('#pic'); if (LIM.mediaTypes && LIM.mediaTypes.length) p.accept = LIM.mediaTypes.join(','); $('#attach').hidden = false; }
+  }
+  try { DICT = await claude.use('dictation'); } catch(e){ DICT = null; }
+  if (DICT){
+    const mic = $('#micBtn'); mic.hidden = false; let listening = false;
+    DICT.onFinal(({text}) => { const q = $('#q'); q.value = (q.value ? q.value + ' ' : '') + text; q.dispatchEvent(new Event('input')); });
+    DICT.onState(({state}) => { listening = state === 'listening'; mic.style.background = listening ? 'var(--accent)' : ''; });
+    mic.addEventListener('click', () => { try { if (listening) DICT.stop().catch(() => {}); else DICT.start().catch(() => {}); } catch(e){} });
+  }
+})();
+</script>
