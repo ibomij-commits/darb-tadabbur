@@ -6,6 +6,7 @@
 <title>∆~~@~~§ — الدفتر المباشر</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
+@font-face{font-family:'KFGQPC Hafs';src:url('../fonts/hafs.18.woff2') format('woff2');font-display:swap}
 /* VOICE: هادئ ودقيق، كمحادثة Claude.
    IDEA: مجلس شورى في عمود واحد: أمر المنسّق، ثم ردّ Claude، ثم ردّ Gemini، ثم المقارنة.
    PICTURE: الدفتر نفسه، وفي أسفله خانة الكتابة ومعها اختيار: Claude أو Gemini أو معًا.
@@ -13,7 +14,7 @@
    LAYOUT: شريط علوي صغير، ثم التبويبات، ثم الدفتر، ثم خانة الكتابة. */
 :root{--bg:#f3f5f4;--surface:#fff;--surface2:#e9eeed;--ink:#14201f;--mute:#5a6b69;--line:#d6dedc;
 --accent:#0e7c7b;--accent-ink:#fff;--gem:#4453c4;--cla:#a8581a;--ok:#1b7a43;--warn:#a85a05;--bad:#b42318;
---ui:'IBM Plex Sans Arabic','Noto Naskh Arabic',Tahoma,system-ui,sans-serif;--mushaf:'Noto Naskh Arabic','Amiri',serif;color-scheme:light}
+--ui:'IBM Plex Sans Arabic','Noto Naskh Arabic',Tahoma,system-ui,sans-serif;--mushaf:'KFGQPC Hafs','Noto Naskh Arabic','Amiri',serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1312;--surface:#131d1c;--surface2:#1b2827;--ink:#e5eeec;--mute:#93a4a1;--line:#25363a;--accent:#3bb8b4;--accent-ink:#06201f;--gem:#97a3ff;--cla:#f0a062;--ok:#52c98a;--warn:#f2a93f;--bad:#f48273;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0b1312;--surface:#131d1c;--surface2:#1b2827;--ink:#e5eeec;--mute:#93a4a1;--line:#25363a;--accent:#3bb8b4;--accent-ink:#06201f;--gem:#97a3ff;--cla:#f0a062;--ok:#52c98a;--warn:#f2a93f;--bad:#f48273;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -147,9 +148,9 @@ function when(ts){try{return new Intl.DateTimeFormat('ar',{timeZone:'Asia/Dubai'
 function dq(s){let t;do{t='q'+Math.random().toString(36).slice(2,9)}while(String(s).includes('$'+t+'$'));return `$${t}$${s}$${t}$`}
 
 /* ============ المصحف (من «درب التدبر») ============ */
-let V=[],W=[],BSM=[],KEY=new Map(),READY=false,CORP=null;const RE_MARKS=/[ً-ٓۖ-ۭ]/g;
+let V=[],W=[],BSM=[],KEY=new Map(),READY=false,CORP=null;const RE_MARKS=/[\u064B-\u0653\u0656-\u065F\u06D6-\u06ED\u08F0-\u08F2]/g;
 function norm(s,mode){s=s.replace(/ـ/g,'').replace(/[ٕٔ]/g,'ء').replace(/ۧ/g,'ي');
- if(mode==='imla')s=s.replace(/و[ً-ٓ]*ٰ/g,'ا').replace(/(ى[ً-ٓ]*)ٰ/g,'$1').replace(/ٰ/g,'ا');else if(mode==='nodagger')s=s.replace(/ٰ/g,'');
+ if(mode==='imla')s=s.replace(/و[\u064B-\u0653\u0656-\u065F\u08F0-\u08F2]*ٰ/g,'ا').replace(/(ى[\u064B-\u0653\u0656-\u065F\u08F0-\u08F2]*)ٰ/g,'$1').replace(/ٰ/g,'ا');else if(mode==='nodagger')s=s.replace(/ٰ/g,'');
  return s.replace(RE_MARKS,'').replace(/[ٱآأإ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ء/g,'');}
 function stripAff(t){if(/^[وفبلكت]{0,2}[اٱ]?لله$/.test(t))return'الله';const r=t.replace(/^(?:[وف])?(?:لل|[بلكس])?(?:[اٱ]ل)?/,'');return r.length>=2?r:t}
 // rasm=true: الرسم العثماني حرفيًا (تُنزع الحركات فقط، وتبقى ٱ وٰ وأ وإ وى كما هي)

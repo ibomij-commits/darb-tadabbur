@@ -9,13 +9,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
+@font-face{font-family:'KFGQPC Hafs';src:url('fonts/hafs.18.woff2') format('woff2');font-display:swap}
 /* التصميم: محادثة بعمود واحد على نمط واجهة Claude — رسالة المنسّق، ثم ردّ Claude، ثم بطاقة Gemini، ثم المقارنة؛ وخانة كتابة سفلية فيها إرفاق صور */
 :root{
   --bg:#f3f5f4; --surface:#ffffff; --surface2:#e9eeed; --ink:#14201f; --mute:#5a6b69; --line:#d6dedc;
   --accent:#0e7c7b; --accent-ink:#ffffff; --gem:#4453c4; --cla:#a8581a;
   --ok:#1b7a43; --warn:#a85a05; --bad:#b42318;
   --ui:'IBM Plex Sans Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
-  --mushaf:'Noto Naskh Arabic','Amiri','Traditional Arabic',serif;
+  --mushaf:'KFGQPC Hafs','Noto Naskh Arabic','Amiri','Traditional Arabic',serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b1312; --surface:#131d1c; --surface2:#1b2827; --ink:#e5eeec; --mute:#93a4a1; --line:#25363a;
@@ -192,10 +193,10 @@ function when(ts){ try { return '⁦' + new Intl.DateTimeFormat('en-GB', {timeZo
 /* ============ المصحف ============ */
 let V = [], W = [], BSM = [], KEY = new Map(), READY = false, CORP = null;
 const CFG = { mode:'imla' };
-const RE_MARKS = /[ً-ٓۖ-ۭ]/g;
+const RE_MARKS = /[\u064B-\u0653\u0656-\u065F\u06D6-\u06ED\u08F0-\u08F2]/g;
 function norm(s, mode){
   s = s.replace(/ـ/g,'').replace(/[ٕٔ]/g,'ء').replace(/ۧ/g,'ي');
-  if (mode === 'imla') s = s.replace(/و[ً-ٓ]*ٰ/g,'ا').replace(/(ى[ً-ٓ]*)ٰ/g,'$1').replace(/ٰ/g,'ا');
+  if (mode === 'imla') s = s.replace(/و[\u064B-\u0653\u0656-\u065F\u08F0-\u08F2]*ٰ/g,'ا').replace(/(ى[\u064B-\u0653\u0656-\u065F\u08F0-\u08F2]*)ٰ/g,'$1').replace(/ٰ/g,'ا');
   else if (mode === 'nodagger') s = s.replace(/ٰ/g,'');
   s = s.replace(RE_MARKS,'').replace(/[ٱآأإ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ء/g,'');
   return s;
