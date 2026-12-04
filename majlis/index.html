@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>∆~~@~~§ — الدفتر المباشر</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* VOICE: هادئ ودقيق، كمحادثة Claude.
+   IDEA: مجلس شورى في عمود واحد: أمر المنسّق، ثم ردّ Claude، ثم ردّ Gemini، ثم المقارنة.
+   PICTURE: الدفتر نفسه، وفي أسفله خانة الكتابة ومعها اختيار: Claude أو Gemini أو معًا.
+   COLOUR and TYPE: ألوان «درب التدبر» نفسها؛ IBM Plex Sans Arabic للنص، وNoto Naskh للآيات.
+   LAYOUT: شريط علوي صغير، ثم التبويبات، ثم الدفتر، ثم خانة الكتابة. */
+:root{--bg:#f3f5f4;--surface:#fff;--surface2:#e9eeed;--ink:#14201f;--mute:#5a6b69;--line:#d6dedc;
+--accent:#0e7c7b;--accent-ink:#fff;--gem:#4453c4;--cla:#a8581a;--ok:#1b7a43;--warn:#a85a05;--bad:#b42318;
+--ui:'IBM Plex Sans Arabic','Noto Naskh Arabic',Tahoma,system-ui,sans-serif;--mushaf:'Noto Naskh Arabic','Amiri',serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1312;--surface:#131d1c;--surface2:#1b2827;--ink:#e5eeec;--mute:#93a4a1;--line:#25363a;--accent:#3bb8b4;--accent-ink:#06201f;--gem:#97a3ff;--cla:#f0a062;--ok:#52c98a;--warn:#f2a93f;--bad:#f48273;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1312;--surface:#131d1c;--surface2:#1b2827;--ink:#e5eeec;--mute:#93a4a1;--line:#25363a;--accent:#3bb8b4;--accent-ink:#06201f;--gem:#97a3ff;--cla:#f0a062;--ok:#52c98a;--warn:#f2a93f;--bad:#f48273;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15.5px/1.75 var(--ui);padding-inline:max(10px,env(safe-area-inset-left,0px))}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:fixed;top:var(--vt,0px);left:0;right:0;margin:0 auto;width:min(760px,calc(100% - 20px));height:var(--vh,100%);display:flex;flex-direction:column;gap:5px;padding-block:calc(5px + env(safe-area-inset-top,0px)) calc(5px + env(safe-area-inset-bottom,0px))}
+.bar{display:flex;gap:8px;align-items:center;flex:none}
+.bar h1{font-size:17px;margin:0;font-weight:600;white-space:nowrap}
+.bar select{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.stb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--mute);font-weight:700;padding:0;flex:none}
+.stb[data-st=done]{background:var(--ok);color:var(--bg);border-color:transparent}
+.stb[data-st=wait]{background:var(--warn);color:var(--bg);border-color:transparent}
+.stb[data-st=none]{background:var(--bad);color:var(--bg);border-color:transparent}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:14px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.sm{padding:3px 10px;font-size:12.5px;border-radius:8px}.btn:disabled{opacity:.5;cursor:default}
+.seg{display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:12px;flex:none}
+.seg button{flex:1;border:0;background:none;padding:5px 2px;border-radius:9px;font-size:13px;color:var(--mute);line-height:1.35}
+.seg button small{display:block;font-size:11px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#app.kb .bar,#app.kb #seg{display:none}
+@media(max-width:440px){.bar h1{display:none}}
+</style>
+<div id="app">
+ <div class="bar">
+  <h1>∆~~@~~§</h1>
+  <button class="stb" id="st-c" type="button" title="Claude">§</button>
+  <button class="stb" id="st-g" type="button" title="Gemini">∆</button>
+  <select id="proj" aria-label="المشروع"><option>بحث القرآني</option><option>التجارة الإلكترونية</option><option>العقارات</option></select>
+  <button class="btn" id="chBtn" type="button">القنوات</button>
+  <button class="btn" id="helpBtn" type="button" aria-label="الحالة">؟</button>
+ </div>
+ <div class="seg" id="seg" role="group" aria-label="العرض"></div>
+
+<style>
+#thread{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px}
+.turn{margin:0 0 16px}
+.user{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.bubble{background:var(--surface2);border-radius:18px;border-start-start-radius:6px;padding:9px 14px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:11.5px;color:var(--mute);padding-inline:6px}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:600;font-size:14px}
+.who .sp{flex:1}.who .no{font-weight:400;font-size:12px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.cla{background:var(--cla)}.dot.gem{background:var(--gem)}.dot.cmp{background:var(--accent)}
+.body p{margin:0 0 9px}.body h3{font-size:16px;margin:14px 0 6px}.body ul{margin:0 0 9px;padding-inline-start:20px}
+.gbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 14px;overflow-wrap:anywhere}
+.tag{font-size:11.5px;padding:0 7px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+.tag.t-متفق,.tag.t-مكتمل{color:var(--ok)}.tag.t-مختلف,.tag.t-موقوف{color:var(--warn)}.tag.t-استنباط,.tag.t-مسودة{color:var(--gem)}.tag.t-عدد,.tag.t-لفظ,.tag.t-قاعدة{color:var(--accent)}
+.verse{margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.verse pre{margin:0;padding:12px 14px;font-family:var(--mushaf);font-size:20px;line-height:2.15;white-space:pre-wrap;text-align:right}
+.verse .vf{display:flex;gap:8px;align-items:center;padding:5px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.verse .vf .st{flex:1}.verse .vf .st.ok{color:var(--ok)}.verse .vf .st.bad{color:var(--bad)}.verse.bad{border-color:var(--bad)}
+.think{color:var(--mute);font-size:13px}.err{color:var(--bad);font-size:13px}.note{font-size:12.5px;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.line{font-size:13px;color:var(--mute);border-inline-start:3px solid var(--line);padding:2px 10px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.line b{color:var(--ink);font-weight:600}
+.hello{text-align:center;padding:40px 10px 20px;color:var(--mute)}.hello h2{font-size:21px;margin:0 0 6px;color:var(--ink);font-weight:600}
+</style>
+ <div id="thread" aria-live="polite"><div class="hello"><h2>بسم الله</h2><p>يتصل بالقناة…</p></div></div>
+
+<style>
+.composer{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.composer:focus-within{border-color:var(--accent)}
+.to{display:flex;gap:4px}
+.to button{border:1px solid var(--line);background:none;border-radius:99px;padding:2px 12px;font-size:13px;color:var(--mute)}
+.to button[aria-pressed=true]{color:var(--accent-ink);border-color:transparent;font-weight:600}
+.to [data-t="§"][aria-pressed=true]{background:var(--cla)}.to [data-t="∆"][aria-pressed=true]{background:var(--gem)}.to [data-t="الكل"][aria-pressed=true]{background:var(--accent)}
+.crow{display:flex;align-items:flex-end;gap:8px}
+.composer textarea{flex:1;max-height:110px;resize:none;border:0;background:none;padding:6px;outline:0;line-height:1.5;font-size:16px}
+.go{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:20px;padding:0}
+.go:disabled{opacity:.45}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .in{background:var(--surface);width:min(760px,100%);max-height:80%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.sheet h3{margin:0 0 8px;font-size:17px}.sheet h4{margin:12px 0 4px;font-size:15px}
+.sheet a{color:var(--accent)}.sheet p{margin:2px 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:1px 9px;border-radius:99px;background:var(--surface2);color:var(--mute);border:1px solid var(--line)}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.wait{color:var(--warn)}
+#toast{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#toast.on{opacity:.95}
+</style>
+ <div class="composer">
+  <div class="to" id="to" role="group" aria-label="إلى من">
+   <button type="button" data-t="§">Claude §</button>
+   <button type="button" data-t="∆">Gemini ∆</button>
+   <button type="button" data-t="الكل">معًا ∆§</button>
+  </div>
+  <div class="crow">
+   <textarea id="q" rows="1" dir="rtl" placeholder="اكتب أمرك يا منسّق…"></textarea>
+   <button class="go" id="send" type="button" aria-label="إرسال">↑</button>
+  </div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ============ الثوابت ============ */
+const PID='mcqklirwecrvijlwnanf', SRV='Supabase', TOOL='execute_sql', CMP='مقارنة ∆~~~§';
+const DRIVE_CH='https://drive.google.com/drive/folders/1jc8nUDnTa4CDVNjVz0Sjeab6Xd0ez-zY';
+const SYS=`أنت Claude (منهجية §) في «مجلس الثلاثة»، مع المنسّق عبدالله ومع Gemini (∆). لكل طرف منهجه المستقل، ولا تحكم على منهج Gemini بلا تحقق.
+المشاريع: بحث القرآني، والتجارة الإلكترونية، والعقارات.
+تعليمات المنسّق: لا تعمل شيئًا خارج ما طُلب. لا تقل «لا يمكن»: ابحث عن حل من زاوية أخرى. الأمر كله لله والتوفيق منه.
+قواعد المنهج §:
+1) القرآن يُفسَّر بالقرآن وحده. ما كان شرحًا من عندك فهو [استنباط].
+2) الآيات كاملة بلا بتر وبالرسم العثماني، ولا تكتب آية من ذاكرتك أبدًا: خذ نصها من أداة verse فقط. اكتب كل آية في سطر مستقل بالصيغة ﴿نص الآية﴾ (سورة:آية).
+3) كل عدد يأتي من أداة search فقط ومعه حدّه.
+4) كل نتيجة موسومة: [عدد] [لفظ] [قاعدة] [استنباط] [موقوف] [متفق] [مختلف] [مسودة] [مكتمل].
+5) ابدأ بملخص لا يزيد على ستة أسطر، ثم التفصيل. لغة واضحة قصيرة بلا حشو، ولا رأس ولا رقم في أول ردك.
+6) أنت هنا داخل المجلس فقط: لا تدّعِ أنك فتحت ملفًا أو نفّذت إجراءً.
+7) دقة، وشمولية، وربط بين المعاني.`;
+const TAGS=['عدد','لفظ','قاعدة','استنباط','موقوف','مسودة','متفق','مختلف','خارج الجذر','مكتمل'];
+
+/* ============ أدوات ============ */
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){const e=document.createElement(tag);
+ for(const k in props||{}){const v=props[k];if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}
+ for(const c of kids.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e;}
+let toastT;function toast(t){const s=$('#toast');s.textContent=t;s.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>s.classList.remove('on'),1800)}
+function copyText(t,l){try{navigator.clipboard.writeText(t).then(()=>toast(l||'نُسخ'),()=>toast('تعذّر النسخ'))}catch(e){toast('تعذّر النسخ')}}
+function when(ts){try{return new Intl.DateTimeFormat('ar',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(ts))}catch(e){return''}}
+function dq(s){let t;do{t='q'+Math.random().toString(36).slice(2,9)}while(String(s).includes('$'+t+'$'));return `$${t}$${s}$${t}$`}
+
+/* ============ المصحف (من «درب التدبر») ============ */
+let V=[],W=[],BSM=[],KEY=new Map(),READY=false,CORP=null;const RE_MARKS=/[ً-ٓۖ-ۭ]/g;
+function norm(s,mode){s=s.replace(/ـ/g,'').replace(/[ٕٔ]/g,'ء').replace(/ۧ/g,'ي');
+ if(mode==='imla')s=s.replace(/و[ً-ٓ]*ٰ/g,'ا').replace(/(ى[ً-ٓ]*)ٰ/g,'$1').replace(/ٰ/g,'ا');else if(mode==='nodagger')s=s.replace(/ٰ/g,'');
+ return s.replace(RE_MARKS,'').replace(/[ٱآأإ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ء/g,'');}
+function stripAff(t){if(/^[وفبلكت]{0,2}[اٱ]?لله$/.test(t))return'الله';const r=t.replace(/^(?:[وف])?(?:لل|[بلكس])?(?:[اٱ]ل)?/,'');return r.length>=2?r:t}
+// rasm=true: الرسم العثماني حرفيًا (تُنزع الحركات فقط، وتبقى ٱ وٰ وأ وإ وى كما هي)
+function normTok(w,a,rasm){let n=rasm?w.replace(/ـ/g,'').replace(RE_MARKS,''):norm(w,'imla');if(a&&n)n=stripAff(n);return n}
+function parseQuran(text){const re=/^(\d+)\|(\d+)\|(.+)$/;
+ for(const ln of text.replace(/^﻿/,'').split(/\r?\n/)){const m=re.exec(ln.trim());if(!m)continue;const s=+m[1],a=+m[2],w=m[3].split(/\s+/).filter(Boolean);
+  KEY.set(s*1000+a,V.length);V.push({s,a});W.push(w);let b=false;
+  if(a===1&&s!==1&&s!==9){const f=w.slice(0,4).map(x=>norm(x,'nodagger'));b=f.length===4&&f.join(' ')==='بسم الله الرحمن الرحيم'}BSM.push(b)}}
+const vWords=i=>BSM[i]?W[i].slice(4):W[i];
+const verseStr=i=>'﴿'+vWords(i).join(' ')+'﴾ ('+V[i].s+':'+V[i].a+')';
+function corpus(a,rasm){const k=(a?'a':'n')+(rasm?'r':'');CORP=CORP||{};return CORP[k]||(CORP[k]=V.map((_,i)=>vWords(i).map(w=>normTok(w,a,rasm)).filter(Boolean)))}
+function refToVi(r){const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(r);if(!m)return-1;const i=KEY.get(+m[1]*1000+ +m[2]);return i===undefined?-1:i}
+const TOOLS=[
+ {name:'verse',description:'يجلب نص آيات من المصحف العثماني بالرسم المعتمد. وهو المصدر الوحيد المسموح لنقل أي آية.',
+  inputSchema:{type:'object',properties:{refs:{type:'array',items:{type:'string'},description:'مراجع بالشكل "2:4" وحتى 15 مرجعًا'}},required:['refs']},
+  async execute(inp){if(!READY)throw new Error('المصحف لم يُحمَّل بعد');const out=[],bad=[];for(const r of(inp.refs||[]).slice(0,15)){const i=refToVi(String(r));if(i<0)bad.push(r);else out.push(verseStr(i))}return{verses:out,not_found:bad}}},
+ {name:'search',description:'يحصي كلمة أو عبارة في المصحف ويعطي العدد وحدّه ومراجع الآيات. كل عدد في الجواب يجب أن يأتي من هنا. الأصل الرسم الإملائي (الهمزات موحّدة، والألف الخنجرية ألف). ضع rasm=true للعدّ بالرسم العثماني حرفيًا، فتُنزع الحركات فقط وتُفرَّق ٱ وٰ وا وأ وإ وى، واكتب الاستعلام حينها بحروف المصحف كما هي.',
+  inputSchema:{type:'object',properties:{query:{type:'string'},substr:{type:'boolean',description:'true لجزء من كلمة'},affix:{type:'boolean',description:'true لنزع السوابق (و ف ب ل ك س ال)'},rasm:{type:'boolean',description:'true للرسم العثماني حرفيًا'}},required:['query']},
+  async execute(inp){if(!READY)throw new Error('المصحف لم يُحمَّل بعد');const a=!!inp.affix,sb=!!inp.substr,rs=!!inp.rasm;
+   const q=String(inp.query||'').replace(/[﴿﴾()\[\]«»"'.,:;،؛!؟?\d]/g,' ').split(/\s+/).filter(Boolean).map(w=>normTok(w,a,rs)).filter(Boolean);
+   if(!q.length)return{error:'استعلام فارغ'};const tok=corpus(a,rs),refs=[];let n=0;const su=new Set();
+   for(let vi=0;vi<V.length;vi++){const t=tok[vi];let c=0;
+    if(q.length===1){for(const x of t)if(sb?x.includes(q[0]):x===q[0])c++}
+    else for(let j=0;j<=t.length-q.length;j++){let ok=true;for(let k=0;k<q.length;k++)if(t[j+k]!==q[k]){ok=false;break}if(ok){c++;j+=q.length-1}}
+    if(c){n+=c;refs.push(V[vi].s+':'+V[vi].a);su.add(V[vi].s)}}
+   return{query:inp.query,boundary:[rs?'رسم عثماني حرفي (الحروف كما هي، بلا حركات)':'رسم إملائي (الهمزات موحّدة، والألف الخنجرية ألف)',a?'بنزع السوابق':'بلا نزع سوابق',sb?'جزء من كلمة':'كلمة كاملة','البسملة المدمجة مُنزعة','٦٢٣٦ آية'].join(' · '),occurrences:n,verses:refs.length,suras:su.size,refs:refs.slice(0,80)}}}
+];
+async function loadQuran(){chip('q','المصحف…','wait');try{const r=await fetch('../quran.csv');if(!r.ok)throw 0;parseQuran(await r.text());if(V.length!==6236)throw 0;READY=true;chip('q','المصحف ✓ ٦٢٣٦','ok');render()}catch(e){chip('q','المصحف ✗','bad')}}
+
+/* ============ العرض الغني: وسوم وآيات مفحوصة ============ */
+const RE_VERSE=/﴿([^﴾]+)﴾\s*\(\s*(\d+)\s*:\s*(\d+)\s*\)/;
+function inline(t){const out=[],re=new RegExp('(\\*\\*[^*]+\\*\\*|\\[(?:'+TAGS.join('|')+')\\])','g');let last=0,m;
+ while((m=re.exec(t))){if(m.index>last)out.push(t.slice(last,m.index));const x=m[0];
+  if(x.startsWith('**'))out.push(h('strong',{text:x.slice(2,-2)}));else out.push(h('span',{class:'tag t-'+x.slice(1,-1).split(' ')[0],text:x}));last=m.index+x.length}
+ if(last<t.length)out.push(t.slice(last));return out}
+function verseBlock(inside,s,a){const given='﴿'+inside.trim().replace(/\s+/g,' ')+'﴾ ('+s+':'+a+')';let st='na',right=null;
+ if(READY){const vi=KEY.get(s*1000+a);if(vi===undefined)st='bad';else{right=verseStr(vi);st=right===given?'ok':'bad'}}
+ const w=h('div',{class:'verse'+(st==='bad'?' bad':'')});w.append(h('pre',{text:'‏'+given}));
+ w.append(h('div',{class:'vf'},h('span',{class:'st '+st,text:st==='ok'?'✓ مطابقة للمصحف المعتمد':st==='bad'?'⚠ لا تطابق المصحف المعتمد':'لم يُفحص'}),h('button',{class:'btn sm',type:'button',onclick:()=>copyText('‏'+given,'نُسخت الآية'),text:'نسخ'})));
+ if(st==='bad'&&right){w.append(h('pre',{text:'‏'+right}));w.append(h('div',{class:'vf'},h('span',{class:'st ok',text:'النص المعتمد'}),h('button',{class:'btn sm',type:'button',onclick:()=>copyText('‏'+right,'نُسخ النص المعتمد'),text:'نسخ'})))}
+ return w}
+function rich(text){const f=document.createDocumentFragment();let ul=null;
+ for(const raw of String(text||'').split('\n')){let ln=raw.replace(/[‎‏]/g,'').trimEnd();if(/^\s*```/.test(ln))continue;if(!ln.trim()){ul=null;continue}
+  const vm=RE_VERSE.exec(ln);
+  if(vm){ul=null;const b=ln.slice(0,vm.index).replace(/^\s*[-*•]\s*/,'').trim();if(b)f.append(h('p',{},inline(b)));f.append(verseBlock(vm[1],+vm[2],+vm[3]));const af=ln.slice(vm.index+vm[0].length).trim();if(af)f.append(h('p',{},inline(af)));continue}
+  const hm=/^#{1,4}\s+(.*)$/.exec(ln);if(hm){ul=null;f.append(h('h3',{},inline(hm[1])));continue}
+  const bm=/^\s*[-*•]\s+(.*)$/.exec(ln);if(bm){if(!ul){ul=h('ul');f.append(ul)}ul.append(h('li',{},inline(bm[1])));continue}
+  ul=null;f.append(h('p',{},inline(ln.trim())))}
+ return f}
+
+/* ============ الحالة ============ */
+let mcp=null,SAMPLE=null,rows=[],state=null,PROJECT='بحث القرآني',FILTER='all',TO='الكل',BUSY=null,PEND={},fastUntil=0,timer=null,pulling=false,lastSig='';
+try{PROJECT=localStorage.getItem('mj.p')||PROJECT;TO=localStorage.getItem('mj.t')||TO;FILTER=localStorage.getItem('mj.f')||FILTER}catch(e){}
+const chips={};function chip(k,t,c){chips[k]={t,c}}
+let sb=null;
+function parse(res){let p=res&&res.payload;if(p&&typeof p==='object'&&!Array.isArray(p)&&'result' in p)p=p.result;
+ if(typeof p==='string'){const c=p.indexOf('</untrusted-data-');if(c>-1){const o=p.lastIndexOf('<untrusted-data-',c);p=p.slice(p.indexOf('>',o)+1,c)}p=JSON.parse(p.trim())}return p}
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw Object.assign(new Error(error.message),{code:error.code});return data}
+const ERR={needs_reauth:'انتهى دخول Supabase. أعد ربطه من إعدادات claude.ai ← Connectors.',server_not_connected:'موصّل Supabase غير مضاف. أضِفه من إعدادات claude.ai ← Connectors.',not_in_manifest:'لم تسمح للصفحة باستعمال Supabase. اسمح لها من أذونات الصفحة.',approval_required:'تحتاج الصفحة موافقتك لقراءة القناة.',selection_required:'عندك أكثر من موصّل Supabase: اختر واحدًا.',server_unavailable:'Supabase لا يجيب الآن، يعيد المحاولة وحده.'};
+
+/* ============ تجميع الدفتر: كل أمر للمنسّق جولة ============ */
+function rounds(){
+ const inP=rows.filter(r=>r.project===PROJECT), items=[], used=new Set();
+ for(const c of inP.filter(r=>r.sender==='المنسّق')){
+  const rep=inP.filter(r=>r.reply_to===c.msg_no);rep.forEach(r=>used.add(r.id));
+  items.push({k:'r',id:+c.id,c,cla:rep.find(r=>r.sender==='§'&&r.topic!==CMP),gem:rep.find(r=>r.sender==='∆'),cmp:rep.find(r=>r.sender==='§'&&r.topic===CMP)});used.add(c.id)}
+ for(const r of inP)if(!used.has(r.id))items.push({k:'l',id:+r.id,r});
+ return items.sort((a,b)=>a.id-b.id)}
+
+/* ============ العرض ============ */
+const nm=s=>'⁨'+(s==='§'?'Claude §':s==='∆'?'Gemini ∆':s)+'⁩';
+function claudeTurn(it){const p=PEND[it.c.msg_no]||{},busy=BUSY&&BUSY.no===it.c.msg_no&&BUSY.f==='cla',txt=it.cla?it.cla.body:p.cla;
+ const t=h('div',{class:'turn'},h('div',{class:'who'},h('span',{class:'dot cla'}),'Claude §',it.cla?h('span',{class:'no',text:it.cla.msg_no}):null,h('span',{class:'sp'}),
+  busy?h('span',{class:'think',text:p.st||'يفكّر…'}):null,busy?h('button',{class:'btn sm',type:'button',onclick:()=>BUSY&&BUSY.ctl.abort(),text:'إيقاف'}):null));
+ const b=h('div',{class:'body',id:'o-'+it.c.msg_no+'-cla'});b.append(rich(txt||''));t.append(b);
+ if(!txt)t.append(h('p',{class:'note'},'وصلت رسالتك إلى § في القناة، ويردّ عليها حين يعمل. وللحديث معه مباشرة: ',h('a',{href:'https://claude.ai/artifact/8FKmFHcdAtNc2cseyPxPEC',target:'_blank',rel:'noopener',text:'∆~~@~~§ في claude.ai'}),'.'));
+ if(p.err&&!busy)t.append(h('p',{class:'err',text:p.err}));
+ if(!it.cla&&p.cla&&!busy)t.append(h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>saveReply(it.c.msg_no,'cla'),text:'احفظ الرد في القناة'})));
+ if(txt&&!busy)t.append(h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(txt,'نُسخ الجواب'),text:'نسخ'})));
+ return t}
+function geminiTurn(it){const g=it.gem;
+ const t=h('div',{class:'turn'},h('div',{class:'who'},h('span',{class:'dot gem'}),'Gemini ∆',g?h('span',{class:'no',text:g.msg_no}):null,h('span',{class:'sp'}),g?null:h('span',{class:'think',text:'يكتب…'})));
+ const box=h('div',{class:'gbox'});if(g)box.append(rich(g.body.replace(/^\s*\[\d{4}[^\]\n]*\]\s*\n?/,'')));else box.append(h('span',{class:'note',text:'وصلته الرسالة، ويصل ردّه هنا خلال ثوانٍ.'}));t.append(box);
+ if(g)t.append(h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(g.body,'نُسخ الجواب'),text:'نسخ'})));
+ return t}
+function compareTurn(it){const p=PEND[it.c.msg_no]||{},busy=BUSY&&BUSY.no===it.c.msg_no&&BUSY.f==='cmp',ready=!!(it.cla&&it.gem),txt=it.cmp?it.cmp.body:p.cmp;
+ const t=h('div',{class:'turn'},h('div',{class:'who'},h('span',{class:'dot cmp'}),'المقارنة ∆~~~§',it.cmp?h('span',{class:'no',text:it.cmp.msg_no}):null,h('span',{class:'sp'}),
+  null));
+ if(!txt)t.append(h('p',{class:'note',text:ready?'تُكتب المقارنة من نسخة claude.ai، وتظهر هنا لحظيًا.':'تُفتح المقارنة حين يصل الردّان.'}));
+ const b=h('div',{class:'body',id:'o-'+it.c.msg_no+'-cmp'});b.append(rich(txt||''));t.append(b);
+ if(p.cerr&&!busy)t.append(h('p',{class:'err',text:p.cerr}));
+ if(!it.cmp&&p.cmp&&!busy)t.append(h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>saveReply(it.c.msg_no,'cmp'),text:'احفظ المقارنة في القناة'})));
+ return t}
+function roundView(it){const c=it.c,box=h('section',{id:'r-'+c.msg_no}),toC=c.receiver==='§'||c.receiver==='الكل',toG=c.receiver==='∆'||c.receiver==='الكل';
+ if(FILTER==='cla'&&!toC||FILTER==='gem'&&!toG||FILTER==='cmp'&&c.receiver!=='الكل')return null;
+ box.append(h('div',{class:'turn user'},h('div',{class:'bubble',text:c.body}),h('div',{class:'meta',text:'⁨'+c.msg_no+'⁩ · إلى '+(c.receiver==='الكل'?'الاثنين معًا':nm(c.receiver))+' · '+when(c.created_at)})));
+ if(toC&&(FILTER==='all'||FILTER==='cla'))box.append(claudeTurn(it));
+ if(toG&&(FILTER==='all'||FILTER==='gem'))box.append(geminiTurn(it));
+ if(c.receiver==='الكل'&&(FILTER==='all'||FILTER==='cmp')&&(FILTER==='cmp'||it.cla||it.gem))box.append(compareTurn(it));
+ return box}
+function lineView(it){if(FILTER!=='all')return null;const r=it.r;return h('div',{class:'line'},h('b',{text:r.msg_no+' · '+nm(r.sender)+' ← '+nm(r.receiver)}),' · '+when(r.created_at)+'\n'+(r.body.length>220?r.body.slice(0,220)+'…':r.body))}
+function drawSeg(){const d=[['all','الكل',''],['cla','Claude','§ عبر القناة'],['gem','Gemini','∆ سحابي'],['cmp','المقارنة','∆~~~§']];
+ $('#seg').replaceChildren(...d.map(([k,t,s])=>h('button',{type:'button','aria-pressed':String(FILTER===k),onclick:()=>{FILTER=k;try{localStorage.setItem('mj.f',k)}catch(e){}render()}},t,s?h('small',{text:s}):null)))}
+function drawTo(){for(const b of $('#to').children)b.setAttribute('aria-pressed',String(b.dataset.t===TO))}
+function drawSt(){const c=$('#st-c'),g=$('#st-g');c.dataset.st=state&&state.unread_claude>0?'wait':'done';
+ g.dataset.st=!state?'':state.pending_jenny>0&&rows.some(r=>r.sender!=='∆'&&['∆','الكل'].includes(r.receiver)&&r.status!=='تم'&&r.created_at>'2026-12-04T05')?'wait':'done'}
+const atEnd=()=>{const t=$('#thread');return t.scrollHeight-t.scrollTop-t.clientHeight<140};
+function render(){drawSeg();drawTo();drawSt();$('#proj').value=PROJECT;
+ const th=$('#thread'),stick=atEnd(),top=th.scrollTop;
+ if(!mcp){th.replaceChildren(loginView());return}
+ const v=rounds().map(it=>it.k==='r'?roundView(it):lineView(it)).filter(Boolean);
+ th.replaceChildren(...(v.length?v:[h('div',{class:'hello'},h('h2',{text:'بسم الله، بماذا نبدأ؟'}),h('p',{text:'اختر Claude أو Gemini أو معًا، ثم اكتب أمرك.'}))]));
+ if(stick)th.scrollTop=th.scrollHeight;else th.scrollTop=top}
+
+/* ============ القناة ============ */
+async function pull(){if(pulling||!mcp)return;pulling=true;
+ try{const [f,s2]=await Promise.all([rpc('majlis_feed',{p_after:0,p_limit:300}),rpc('majlis_state')]);rows=f||[];state=s2||null;
+  chip('db','القناة متصلة · '+(state?state.total:rows.length)+' رسالة','ok');chip('m',state&&state.mirror?'المرآة إلى Drive تعمل':'المرآة متوقفة',state&&state.mirror?'ok':'bad');
+  const sig=rows.map(x=>x.id+x.status).join();if(sig!==lastSig){lastSig=sig;if(!BUSY)render();else drawSt()}}
+ catch(e){chip('db','تعذّرت القراءة: '+(String(e&&e.message).includes('not_member')?'هذا الحساب ليس من أعضاء المجلس':(e&&e.message||e)),'bad');drawSt();toast('تعذّرت القراءة')}
+ finally{pulling=false}}
+// لحظي: اشتراك Realtime في جدول qanat، فكل رسالة أو تغيّر حال يظهر في لحظته
+let chan=null;
+function live(){if(chan)sb.removeChannel(chan);
+ chan=sb.channel('qanat-live').on('postgres_changes',{event:'*',schema:'public',table:'qanat'},()=>pull())
+  .subscribe(st=>{chip('rt',st==='SUBSCRIBED'?'لحظي: متصل':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'لحظي: انقطع، يعيد الاتصال':'لحظي: يتصل…',st==='SUBSCRIBED'?'ok':'wait');drawSt()})}
+function loop(){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb){pull();if(!chan||chan.state!=='joined')live()}});
+
+/* ============ Claude ============ */
+function ctxFor(c){const prev=rounds().filter(it=>it.k==='r'&&it.id<+c.id&&(it.cla||it.gem)).slice(-3);
+ return prev.length?'\n\n[سياق سابق في المشروع، للاطلاع فقط]\n'+prev.map(it=>'الأمر: '+it.c.body+(it.cla?'\nخلاصة Claude: '+it.cla.body.slice(0,700):'')+(it.gem?'\nخلاصة Gemini: '+it.gem.body.slice(0,700):'')).join('\n---\n'):''}
+function promptFor(c,f){const it=rounds().find(x=>x.k==='r'&&x.c.msg_no===c.msg_no)||{};
+ if(f==='cmp')return SYS+'\n\nمهمتك الآن: المقارنة بين جوابين على الأمر نفسه. اكتب بهذا الترتيب: «ملخص» (حتى ستة أسطر)، ثم «اوجه توافق»، ثم «اوجه اختلاف»، ثم «موقوف» إن وُجد، ثم «رأيي المباشر». ضع [متفق] لما ذكره الطرفان صراحةً فقط. لا تعدّل جواب أحد. تحقق بأداتي search وverse مما تحتاجه.\n\n[الأمر] '+c.body+'\n\n[جواب Gemini ∆]\n'+(it.gem?it.gem.body:'')+'\n\n[جوابي أنا Claude §]\n'+(it.cla?it.cla.body:'');
+ return SYS+ctxFor(c)+(c.receiver==='الكل'?'\n\n[هذا الأمر موجّه إلى الاثنين معًا، وGemini يجيب عليه في الوقت نفسه باستقلال.]':'')+'\n\n[الأمر من المنسّق، المشروع: '+c.project+'، رقم '+c.msg_no+']\n'+c.body}
+async function runClaude(c,f){if(!SAMPLE){toast('Claude غير متاح في هذا العرض');return}if(BUSY)return;
+ const no=c.msg_no,p=PEND[no]=PEND[no]||{},ctl=new AbortController();BUSY={no,f,ctl};p[f]='';p.err='';p.cerr='';p.st='يفكّر…';render();
+ const paint=t=>{p[f]=t;p.st='يكتب…';const el=document.getElementById('o-'+no+'-'+f);if(el){const s=atEnd();el.replaceChildren(rich(t));if(s)$('#thread').scrollTop=$('#thread').scrollHeight}};
+ try{const res=await SAMPLE([{role:'user',content:promptFor(c,f)}],{cache:false,signal:ctl.signal,tools:TOOLS,onText:({text})=>paint(text)});
+  p[f]=res.text+(res.truncated?'\n\n[الجواب قُطع، اطلب المتابعة]':'');BUSY=null;await saveReply(no,f)}
+ catch(e){if(e&&e.text)p[f]=e.text;const m={not_granted:'لم يُسمح باستخدام Claude في هذه الصفحة.',rate_limited:'طلبات كثيرة، انتظر قليلًا.',cancelled:'أُوقف.'}[e&&e.code]||('تعذّر الطلب'+(e&&e.message?': '+e.message:''));
+  if(f==='cmp')p.cerr=m;else p.err=m}
+ finally{BUSY=null;render()}}
+async function saveReply(no,f){return;
+ try{await sql(`select public.majlis_claude_reply(${dq(no)}, ${dq(p[f])}${f==='cmp'?', '+dq(CMP):''}) r`);delete p[f];toast(f==='cmp'?'حُفظت المقارنة في القناة':'حُفظ ردّ Claude في القناة');await pull();render()}
+ catch(e){const m='لم يُحفظ في القناة: '+(ERR[e&&e.code]||e&&e.message||e)+'. النص باقٍ هنا، فاضغط «احفظ» مرة أخرى.';if(f==='cmp')p.cerr=m;else p.err=m;render()}}
+
+/* ============ الإرسال ============ */
+async function send(){const ta=$('#q'),body=ta.value.trim();if(!body||!mcp)return;$('#send').disabled=true;let no=null;
+ try{const o=await rpc('majlis_send',{p_receiver:TO,p_project:PROJECT,p_topic:'',p_body:body});no=o&&o.msg_no;
+  ta.value='';ta.style.height='auto';try{localStorage.removeItem('mj.d')}catch(e){}fastUntil=Date.now()+90000;await pull();render();$('#thread').scrollTop=$('#thread').scrollHeight;loop()}
+ catch(e){toast('لم تُرسل: '+(e&&e.message||e)+' — تحقّق من الدفتر قبل إعادة الإرسال.')}
+ finally{$('#send').disabled=false}
+ }
+
+/* ============ الأوراق ============ */
+function sheet(kids){const s=h('div',{class:'sheet',onclick:e=>{if(e.target===s)s.remove()}},h('div',{class:'in'},kids));document.body.append(s)}
+const A=(u,t)=>h('a',{href:u,target:'_blank',rel:'noopener',text:t});
+function openChannels(){const ps=(state&&state.projects)||[];
+ sheet([h('h3',{text:'القنوات والمشاريع'}),
+  h('p',{},h('b',{text:'القناة ١ (اللحظية): '}),'جدول qanat في Supabase، وهو هذا الدفتر.'),
+  h('p',{},h('b',{text:'القناة ٢ (المرآة): '}),A(DRIVE_CH,'مجلد «قناة ∆§»'),'. تُنسخ إليه كل رسالة في الثانية نفسها.'),
+  h('p',{},h('b',{text:'القناة ٣ (الاحتياط الأخير): '}),'«جواب لوكد §» و«جواب جيني ∆@٤٥».'),
+  h('h4',{text:'المشاريع الثلاثة'}),...ps.map(p=>{const urls=(String(p.drive)+' '+String(p.github)).match(/https:\/\/[^\s—،)]+/g)||[];
+   return h('div',{},h('p',{},h('b',{text:p.ordinal+'. '+p.project+': '}),p.status),h('p',{class:'note'},...urls.flatMap((u,i)=>[i?' · ':'',A(u,u.includes('github')?'GitHub':u.includes('folders')?'مجلد Drive':'ملف Drive')])))}),
+  h('h4',{text:'مراجع'}),h('p',{},A('https://docs.google.com/document/d/1J0S7pB_S5Kz4Nvv_P_Wr_4ZlJjdeyUWliPWFCjTomc0/edit','الدستور'),' · ',A('https://ibomij-commits.github.io/darb-tadabbur/','درب التدبر'),' · ',A('https://docs.google.com/document/d/1IZGNdib4zxKDQxVSVZxEUIHdmvKeVrlEq4Rp6NDHNcY/edit','ملف API'))])}
+function openHelp(){sheet([h('h3',{text:'الحالة'}),h('div',{class:'chips'},Object.values(chips).map(c=>h('span',{class:'chip '+(c.c||''),text:c.t}))),
+ h('p',{class:'note',style:'margin-top:10px'},'هذا الدفتر لحظي: كل رسالة تظهر في لحظتها. Gemini ∆ يردّ من السحابة خلال ثوانٍ. وClaude § يقرأ رسائله في القناة حين يعمل، وللحديث معه مباشرة استعمل نسخة claude.ai. للخروج من الحساب: اضغط «؟» مرتين متتاليتين.')])}
+
+/* ============ لوحة المفاتيح والإقلاع ============ */
+const VV=window.visualViewport;
+function fit(){const hg=VV?VV.height:innerHeight;document.documentElement.style.setProperty('--vh',Math.round(hg)+'px');document.documentElement.style.setProperty('--vt',Math.round(VV?VV.offsetTop:0)+'px');
+ const a=document.activeElement;$('#app').classList.toggle('kb',(innerHeight-hg)>100||(a&&a.tagName==='TEXTAREA'))}
+if(VV){VV.addEventListener('resize',fit);VV.addEventListener('scroll',fit)}addEventListener('resize',fit);
+document.addEventListener('focusin',()=>setTimeout(fit,50));document.addEventListener('focusout',()=>setTimeout(fit,120));
+$('#send').addEventListener('click',send);
+const ta=$('#q');try{ta.value=localStorage.getItem('mj.d')||''}catch(e){}
+ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px';try{localStorage.setItem('mj.d',ta.value)}catch(e){}});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
+$('#to').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TO=b.dataset.t;try{localStorage.setItem('mj.t',TO)}catch(x){}drawTo()});
+$('#proj').addEventListener('change',e=>{PROJECT=e.target.value;try{localStorage.setItem('mj.p',PROJECT)}catch(x){}render();$('#thread').scrollTop=$('#thread').scrollHeight});
+$('#chBtn').addEventListener('click',openChannels);$('#helpBtn').addEventListener('click',openHelp);
+$('#st-c').addEventListener('click',openHelp);$('#st-g').addEventListener('click',openHelp);
+chip('db','القناة…','wait');fit();render();loadQuran();
+function loginView(){const em=h('input',{type:'email',dir:'ltr',autocomplete:'email',placeholder:'البريد',style:'width:100%;max-width:340px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px'});
+ try{em.value=localStorage.getItem('mj.e')||'ibomij@gmail.com'}catch(e){em.value='ibomij@gmail.com'}
+ const msg=h('p',{class:'note'}),btn=h('button',{class:'btn pri',type:'button',text:'أرسل رابط الدخول'});
+ btn.addEventListener('click',async()=>{const e=em.value.trim();if(!e)return;btn.disabled=true;try{localStorage.setItem('mj.e',e)}catch(x){}
+  const {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  btn.disabled=false;msg.textContent=error?('تعذّر الإرسال: '+error.message):'أُرسل رابط الدخول إلى '+e+'. افتحه من هذا الجهاز نفسه، فتدخل وتبقى داخلًا.'});
+ return h('div',{class:'hello'},h('h2',{text:'بسم الله'}),h('p',{text:'الدفتر المباشر للمجلس. ادخل ببريدك مرة واحدة على هذا الجهاز.'}),
+  h('div',{style:'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:12px'},em,btn,msg),
+  h('p',{class:'note',style:'margin-top:16px',text:'القناة مقصورة على حسابات المنسّق، ولا تُفتح لغيرها.'}))}
+function start(session){mcp=session?true:null;chip('u',session?'داخل باسم '+session.user.email:'لم تدخل بعد',session?'ok':'wait');
+ if(!session){if(chan){sb.removeChannel(chan);chan=null}render();return}
+ pull().then(()=>{render();$('#thread').scrollTop=$('#thread').scrollHeight});live()}
+try{
+ sb=supabase.createClient('https://mcqklirwecrvijlwnanf.supabase.co','sb_publishable_aIQI6wlCYyQBXdED0eBvbA_leFuBCfN',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT')start(session)});
+}catch(e){chip('db','تعذّر تحميل مكتبة Supabase','bad');$('#thread').replaceChildren(h('div',{class:'hello'},h('h2',{text:'تعذّر التحميل'}),h('p',{text:'أعد فتح الصفحة.'})))}
+$('#helpBtn').addEventListener('dblclick',async()=>{if(sb){await sb.auth.signOut();toast('خرجت')}});
+}
+</script>
+</body>
+</html>
