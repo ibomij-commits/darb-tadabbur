@@ -334,14 +334,22 @@ $('#proj').addEventListener('change',e=>{PROJECT=e.target.value;try{localStorage
 $('#chBtn').addEventListener('click',openChannels);$('#helpBtn').addEventListener('click',openHelp);
 $('#st-c').addEventListener('click',openHelp);$('#st-g').addEventListener('click',openHelp);
 chip('db','القناة…','wait');fit();render();loadQuran();
-function loginView(){const em=h('input',{type:'email',dir:'ltr',autocomplete:'email',placeholder:'البريد',style:'width:100%;max-width:340px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px'});
+function loginView(){const st='width:100%;max-width:340px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px';
+ const em=h('input',{type:'email',dir:'ltr',autocomplete:'email',placeholder:'البريد',style:st});
  try{em.value=localStorage.getItem('mj.e')||'ibomij@gmail.com'}catch(e){em.value='ibomij@gmail.com'}
- const msg=h('p',{class:'note'}),btn=h('button',{class:'btn pri',type:'button',text:'أرسل رابط الدخول'});
+ const code=h('input',{type:'text',inputmode:'numeric',dir:'ltr',autocomplete:'one-time-code',maxlength:'10',placeholder:'الرمز من البريد',style:st+';text-align:center;letter-spacing:4px'});
+ const msg=h('p',{class:'note'}),btn=h('button',{class:'btn pri',type:'button',text:'أرسل رمز الدخول'}),ok=h('button',{class:'btn pri',type:'button',text:'ادخل بالرمز'});
+ const hp=new URLSearchParams((location.hash||'').slice(1));const herr=hp.get('error_code')||hp.get('error');
+ if(herr){msg.textContent=herr==='otp_expired'?'رابط البريد انتهى أو استُعمل. لا تضغط الرابط: اكتب الرمز المكتوب في أحدث رسالة.':'تعذّر الدخول بالرابط: '+(hp.get('error_description')||herr).replace(/\+/g,' ');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
  btn.addEventListener('click',async()=>{const e=em.value.trim();if(!e)return;btn.disabled=true;try{localStorage.setItem('mj.e',e)}catch(x){}
   const {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-  btn.disabled=false;msg.textContent=error?('تعذّر الإرسال: '+error.message):'أُرسل رابط الدخول إلى '+e+'. افتحه من هذا الجهاز نفسه، فتدخل وتبقى داخلًا.'});
+  btn.disabled=false;msg.textContent=error?(/rate|seconds/i.test(error.message)?'حدّ الإرسال: رسالتان في الساعة. استعمل الرمز في أحدث رسالة وصلتك، أو انتظر قليلًا.':'تعذّر الإرسال: '+error.message):'أُرسل إلى '+e+'. اكتب الرمز الذي في الرسالة هنا، ولا حاجة لضغط الرابط.'});
+ ok.addEventListener('click',async()=>{const e=em.value.trim(),t=code.value.replace(/\D/g,'');if(!e||t.length<6){msg.textContent='اكتب الرمز كما في الرسالة.';return}ok.disabled=true;
+  let r=await sb.auth.verifyOtp({email:e,token:t,type:'email'});if(r.error)r=await sb.auth.verifyOtp({email:e,token:t,type:'signup'});
+  ok.disabled=false;if(r.error)msg.textContent='الرمز غير صحيح أو انتهى. استعمل رمز أحدث رسالة.'});
+ code.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click()});
  return h('div',{class:'hello'},h('h2',{text:'بسم الله'}),h('p',{text:'الدفتر المباشر للمجلس. ادخل ببريدك مرة واحدة على هذا الجهاز.'}),
-  h('div',{style:'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:12px'},em,btn,msg),
+  h('div',{style:'display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:12px'},em,btn,code,ok,msg),
   h('p',{class:'note',style:'margin-top:16px',text:'القناة مقصورة على حسابات المنسّق، ولا تُفتح لغيرها.'}))}
 function start(session){mcp=session?true:null;chip('u',session?'داخل باسم '+session.user.email:'لم تدخل بعد',session?'ok':'wait');
  if(!session){if(chan){sb.removeChannel(chan);chan=null}render();return}
